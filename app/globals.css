@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  --ink: #202720;
+  --muted: #636b64;
+  --line: #dce1da;
+  --surface: #fff;
+  --canvas: #f1f2ef;
+  --green: #205c39;
+  --soft: #eaf2eb;
+  --panel-bar: #fafbf9;
+}
+body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--canvas); }
+button, textarea, input, select { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #5a9775; outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .55; }
