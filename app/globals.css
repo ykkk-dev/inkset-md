@@ -15,3 +15,14 @@ button, textarea, input, select { font: inherit; }
 button { cursor: pointer; color: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #5a9775; outline-offset: 2px; }
 button:disabled { cursor: default; opacity: .55; }
+
+.workspace { min-height: 100svh; }
+.topbar, .controls, .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topbar, .controls { background: var(--surface); padding: 0 clamp(16px, 2.4vw, 40px); border-bottom: 1px solid var(--line); }
+.topbar { height: 72px; }
+.identity, .actions { display: flex; align-items: center; gap: 14px; }
+.identity strong { font-size: 23px; letter-spacing: .04em; }
+.seal { display: grid; place-items: center; width: 39px; height: 39px; background: var(--green); color: white; border-radius: 7px; font: 700 25px/1 "Songti SC", SimSun, serif; }
+.subtitle { border-left: 1px solid var(--line); padding-left: 18px; color: var(--muted); font-size: 15px; }
+.controls { min-height: 69px; }
+.controls h1 { font-size: 21px; margin: 0; letter-spacing: .04em; }
