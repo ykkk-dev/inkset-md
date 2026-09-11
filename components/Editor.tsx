@@ -1,0 +1,9 @@
+type Props = { value: string; onChange: (value: string) => void };
+
+export function Editor({ value, onChange }: Props) {
+  return <section className="pane editor-pane" aria-label="Markdown 编辑器">
+    <div className="pane-head"><strong>Markdown</strong></div>
+    <textarea aria-label="Markdown 原文" spellCheck={false} value={value}
+      onChange={event => onChange(event.target.value)} placeholder="从一个标题开始……" />
+  </section>;
+}
