@@ -38,3 +38,5 @@ button:disabled { cursor: default; opacity: .55; }
 .paper { max-width: 740px; min-height: 100%; margin: 0 auto; background: white; color: #262b27; padding: 28px clamp(20px, 3vw, 48px) 40px; border-radius: 4px; box-shadow: 0 2px 16px #29382d08; overflow-wrap: anywhere; }
 
 .pane-head small { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.empty { color: #737a73; text-align: center; margin: 64px 0; }
