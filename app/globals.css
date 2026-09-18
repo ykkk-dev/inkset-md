@@ -40,3 +40,19 @@ button:disabled { cursor: default; opacity: .55; }
 .pane-head small { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .empty { color: #737a73; text-align: center; margin: 64px 0; }
+
+.mobile-switch { display: none; }
+@media (max-width: 740px) {
+  .topbar { height: 60px; }
+  .subtitle { display: none; }
+  .controls { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+  .controls h1 { font-size: 18px; }
+  .workspace { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+  .mobile-switch { display: flex; padding: 8px 12px 0; gap: 4px; }
+  .mobile-switch button { border: 0; border-radius: 4px; background: transparent; padding: 5px 16px; }
+  .mobile-switch [aria-pressed="true"] { color: #fff; background: var(--green); }
+  .panes { display: flex; flex: 1; min-height: 0; height: auto; padding: 8px; }
+  .pane { width: 100%; }
+  [data-pane="edit"] .preview-pane, [data-pane="preview"] .editor-pane { display: none; }
+  .preview-scroll { padding: 10px; }
+}
