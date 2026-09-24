@@ -9,6 +9,7 @@ export function articleStyles(accent = ink): Record<string, string> {
     h4: "font-size:1.05em;margin:1em 0 .5em",
     h5: "font-size:1em;margin:1em 0 .5em",
     h6: "font-size:.95em;margin:1em 0 .5em",
+    blockquote: "margin:1.2em 0;padding:.7em 1em .01em;background:#f0f5ef;color:" + accent + ";border-left:3px solid " + accent + ";font-style:italic",
     p: "margin:0 0 1em",
   };
 }
