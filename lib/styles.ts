@@ -13,6 +13,10 @@ export function articleStyles(accent = ink): Record<string, string> {
     ul: "margin:0 0 1em;padding-left:1.7em;list-style-type:disc",
     ol: "margin:0 0 1em;padding-left:1.7em;list-style-type:decimal",
     li: "margin:.18em 0",
+    a: "color:" + accent + ";text-decoration:underline;overflow-wrap:anywhere",
+    strong: "font-weight:700",
+    em: "font-style:italic",
+    s: "text-decoration:line-through",
     p: "margin:0 0 1em",
   };
 }
