@@ -17,6 +17,7 @@ export function articleStyles(accent = ink): Record<string, string> {
     strong: "font-weight:700",
     em: "font-style:italic",
     s: "text-decoration:line-through",
+    hr: "border:0;border-top:1px solid #d6dfd8;margin:1.6em 0",
     p: "margin:0 0 1em",
   };
 }
