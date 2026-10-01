@@ -56,3 +56,6 @@ button:disabled { cursor: default; opacity: .55; }
   [data-pane="edit"] .preview-pane, [data-pane="preview"] .editor-pane { display: none; }
   .preview-scroll { padding: 10px; }
 }
+
+.copy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; border: 0; border-radius: 6px; background: var(--green); color: white; padding: 9px 16px; }
+.copy:hover:not(:disabled) { filter: brightness(1.13); }
