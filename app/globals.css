@@ -59,3 +59,5 @@ button:disabled { cursor: default; opacity: .55; }
 
 .copy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; border: 0; border-radius: 6px; background: var(--green); color: white; padding: 9px 16px; }
 .copy:hover:not(:disabled) { filter: brightness(1.13); }
+
+.notice:not(:empty) { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); max-width: 90vw; width: max-content; padding: 9px 16px; border-radius: 7px; color: #fff; background: #22372a; box-shadow: 0 4px 18px #15271a24; }
