@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Editor } from "./Editor";
 import { articleText } from "../lib/plain-text";
 import { copyArticle } from "../lib/clipboard";
@@ -14,6 +14,11 @@ export function Workbench() {
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [notice, setNotice] = useState("");
   const html = useMemo(() => renderArticle(source), [source]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 3600);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   async function copy() {
     try {
       await copyArticle(html, articleText(html));
