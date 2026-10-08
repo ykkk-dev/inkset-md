@@ -61,3 +61,6 @@ button:disabled { cursor: default; opacity: .55; }
 .copy:hover:not(:disabled) { filter: brightness(1.13); }
 
 .notice:not(:empty) { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); max-width: 90vw; width: max-content; padding: 9px 16px; border-radius: 7px; color: #fff; background: #22372a; box-shadow: 0 4px 18px #15271a24; }
+
+.pane-head strong { display: inline-flex; align-items: center; gap: 9px; }
+.md-mark { border: 1.5px solid currentColor; border-radius: 3px; font: 700 11px/15px ui-monospace, monospace; padding: 0 3px; }
