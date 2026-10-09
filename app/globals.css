@@ -64,3 +64,6 @@ button:disabled { cursor: default; opacity: .55; }
 
 .pane-head strong { display: inline-flex; align-items: center; gap: 9px; }
 .md-mark { border: 1.5px solid currentColor; border-radius: 3px; font: 700 11px/15px ui-monospace, monospace; padding: 0 3px; }
+
+.copy-icon { display: inline-block; position: relative; width: 12px; height: 14px; border: 1.4px solid currentColor; border-radius: 2px; margin-right: 2px; }
+.copy-icon::before { content: ""; position: absolute; width: 8px; height: 10px; border-top: 1.4px solid; border-right: 1.4px solid; top: -4px; right: -4px; border-radius: 1px; }

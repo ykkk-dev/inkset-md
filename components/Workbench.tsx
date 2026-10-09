@@ -29,7 +29,7 @@ export function Workbench() {
   }
   return <main className="workspace">
     <Header><button className="copy" disabled={!html}
-      onClick={copy}>复制到公众号</button></Header>
+      onClick={copy}><span className="copy-icon" aria-hidden="true" />复制到公众号</button></Header>
     <div className="controls"><h1>文稿编辑器</h1></div>
     <div className="mobile-switch" aria-label="工作区视图">
       <button aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>编辑</button>
