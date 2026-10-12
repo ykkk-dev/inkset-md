@@ -1,6 +1,6 @@
-export const ink = "#205c39";
+import { presets, themeTint } from "./themes";
 
-export function articleStyles(accent = ink): Record<string, string> {
+export function articleStyles(accent: string = presets[0].accent): Record<string, string> {
   return {
     section: "color:#29312c;font-family:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;font-size:16px;line-height:1.9;letter-spacing:.035em;overflow-wrap:anywhere",
     h1: "font-size:2em;line-height:1.35;color:#19251e;margin:0 0 .62em;padding:0 0 .42em;border-bottom:2px solid " + accent,
@@ -9,7 +9,7 @@ export function articleStyles(accent = ink): Record<string, string> {
     h4: "font-size:1.05em;margin:1em 0 .5em",
     h5: "font-size:1em;margin:1em 0 .5em",
     h6: "font-size:.95em;margin:1em 0 .5em",
-    blockquote: "margin:1.2em 0;padding:.7em 1em .01em;background:#f0f5ef;color:" + accent + ";border-left:3px solid " + accent + ";font-style:italic",
+    blockquote: "margin:1.2em 0;padding:.7em 1em .01em;background:" + themeTint(accent) + ";color:" + accent + ";border-left:3px solid " + accent + ";font-style:italic",
     ul: "margin:0 0 1em;padding-left:1.7em;list-style-type:disc",
     ol: "margin:0 0 1em;padding-left:1.7em;list-style-type:decimal",
     li: "margin:.18em 0",

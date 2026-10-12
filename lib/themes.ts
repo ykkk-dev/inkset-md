@@ -1,0 +1,10 @@
+export const presets = [
+  { name: "松石", accent: "#205c39" },
+  { name: "朱砂", accent: "#a34f42" },
+  { name: "靛青", accent: "#305782" },
+] as const;
+
+export function themeTint(accent: string): string {
+  const channels = [1, 3, 5].map(i => Math.round(parseInt(accent.slice(i, i + 2), 16) * .075 + 255 * .925));
+  return "rgb(" + channels.join(",") + ")";
+}
