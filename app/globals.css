@@ -67,3 +67,15 @@ button:disabled { cursor: default; opacity: .55; }
 
 .copy-icon { display: inline-block; position: relative; width: 12px; height: 14px; border: 1.4px solid currentColor; border-radius: 2px; margin-right: 2px; }
 .copy-icon::before { content: ""; position: absolute; width: 8px; height: 10px; border-top: 1.4px solid; border-right: 1.4px solid; top: -4px; right: -4px; border-radius: 1px; }
+
+.theme-bar { display: flex; align-items: center; gap: 8px; }
+.theme-bar button { display: inline-flex; align-items: center; gap: 8px; border-radius: 5px; border: 0; background: transparent; padding: 6px 10px; font-size: 14px; }
+.theme-bar button:hover { background: var(--soft); }
+.theme-bar i { width: 14px; height: 14px; border-radius: 50%; }
+.theme-bar button[aria-pressed="true"] i { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.theme-label { color: var(--muted); font-size: 14px; margin-right: 4px; }
+@media (max-width: 740px) {
+  .theme-bar { gap: 2px; flex-wrap: wrap; }
+  .theme-bar button { padding: 5px 8px; }
+  .theme-label { display: none; }
+}
