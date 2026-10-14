@@ -8,3 +8,7 @@ export function themeTint(accent: string): string {
   const channels = [1, 3, 5].map(i => Math.round(parseInt(accent.slice(i, i + 2), 16) * .075 + 255 * .925));
   return "rgb(" + channels.join(",") + ")";
 }
+
+export function validAccent(value: unknown): value is string {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}

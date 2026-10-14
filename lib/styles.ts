@@ -1,6 +1,7 @@
-import { presets, themeTint } from "./themes";
+import { presets, themeTint, validAccent } from "./themes";
 
 export function articleStyles(accent: string = presets[0].accent): Record<string, string> {
+  if (!validAccent(accent)) accent = presets[0].accent;
   return {
     section: "color:#29312c;font-family:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;font-size:16px;line-height:1.9;letter-spacing:.035em;overflow-wrap:anywhere",
     h1: "font-size:2em;line-height:1.35;color:#19251e;margin:0 0 .62em;padding:0 0 .42em;border-bottom:2px solid " + accent,
