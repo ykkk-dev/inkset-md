@@ -1,7 +1,15 @@
 import MarkdownIt from "markdown-it";
+import { highlightCode } from "./highlight";
 import { articleStyles } from "./styles";
 
 const markdown = new MarkdownIt({ html: false, breaks: true });
+
+markdown.renderer.rules.fence = (tokens, index) => {
+  const token = tokens[index];
+  const language = token.info.trim().split(/\s+/, 1)[0];
+  const content = highlightCode(token.content, language) ?? markdown.utils.escapeHtml(token.content);
+  return "<pre><samp>" + content + "</samp></pre>\n";
+};
 
 export function renderArticle(source: string, accent?: string): string {
   const markup = markdown.render(source);
