@@ -19,6 +19,8 @@ export function articleStyles(accent: string = presets[0].accent): Record<string
     em: "font-style:italic",
     s: "text-decoration:line-through",
     hr: "border:0;border-top:1px solid #d6dfd8;margin:1.6em 0",
+    pre: "margin:1.2em 0;padding:14px 17px;background:#f4f5f2;color:#293a30;border:1px solid #dce2da;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;line-height:1.6",
+    samp: "font-family:Menlo,Consolas,monospace;font-size:.86em",
     code: "font-family:Menlo,Consolas,monospace;font-size:.9em;background:#eef2ee;padding:.12em .3em;border-radius:3px",
     p: "margin:0 0 1em",
   };
