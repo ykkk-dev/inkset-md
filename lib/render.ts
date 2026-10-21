@@ -11,6 +11,9 @@ markdown.renderer.rules.fence = (tokens, index) => {
   return "<pre><samp>" + content + "</samp></pre>\n";
 };
 
+markdown.renderer.rules.code_block = (tokens, index) =>
+  "<pre><samp>" + markdown.utils.escapeHtml(tokens[index].content) + "</samp></pre>\n";
+
 export function renderArticle(source: string, accent?: string): string {
   const markup = markdown.render(source);
   if (!markup.trim()) return "";
