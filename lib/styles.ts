@@ -23,6 +23,9 @@ export function articleStyles(accent: string = presets[0].accent): Record<string
     samp: "font-family:Menlo,Consolas,monospace;font-size:.86em",
     code: "font-family:Menlo,Consolas,monospace;font-size:.9em;background:#eef2ee;padding:.12em .3em;border-radius:3px",
     img: "display:block;max-width:100%;height:auto;margin:1em auto",
+    table: "border-collapse:collapse;width:100%;table-layout:fixed;margin:1.2em 0;font-size:.92em",
+    th: "border:1px solid #d5ddd5;padding:.5em .65em;background:" + themeTint(accent) + ";font-weight:700",
+    td: "border:1px solid #d5ddd5;padding:.5em .65em;vertical-align:top;overflow-wrap:anywhere",
     p: "margin:0 0 1em",
   };
 }
