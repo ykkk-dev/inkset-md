@@ -19,8 +19,11 @@ export function renderArticle(source: string, accent?: string): string {
   if (!markup.trim()) return "";
   const styles = articleStyles(accent);
   // Only opening tags produced by markdown-it enter this pass. Raw HTML is escaped.
-  const body = markup.replace(/<([a-z][a-z0-9]*)(?=[\s>])/g, (tag, name: string) =>
+  // markdown-it emits a style attribute for aligned table cells. Merge it with ours.
+  const aligned = markup.replace(/<(td|th) style="text-align:(left|center|right)">/g,
+    (_, name: string, align: string) => "<" + name + ' data-align="' + align + '">');
+  const body = aligned.replace(/<([a-z][a-z0-9]*)(?=[\s>])/g, (tag, name: string) =>
     styles[name] ? tag + ' style="' + styles[name] + '"' : tag
-  );
+  ).replace(/(<(?:td|th) style="[^"]*)" data-align="(left|center|right)"/g, '$1;text-align:$2"');
   return '<section style="' + styles.section + '">' + body + '</section>';
 }
