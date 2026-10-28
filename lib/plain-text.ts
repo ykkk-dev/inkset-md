@@ -1,5 +1,8 @@
 export function articleText(html: string): string {
   const root = new DOMParser().parseFromString(html, "text/html").body;
+  for (const image of root.querySelectorAll("img")) {
+    image.replaceWith(image.alt);
+  }
   for (const cell of root.querySelectorAll("th:not(:last-child),td:not(:last-child)")) {
     cell.after("\t");
   }
