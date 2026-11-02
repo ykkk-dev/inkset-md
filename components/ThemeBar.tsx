@@ -9,5 +9,10 @@ export function ThemeBar({ accent, onAccent }: Props) {
       onClick={() => onAccent(theme.accent)}>
       <i aria-hidden="true" style={{ backgroundColor: theme.accent }} />{theme.name}
     </button>)}
+    <label className="custom-color">
+      <span aria-hidden="true">☷</span> 自定义
+      <input type="color" aria-label="自定义主题颜色" value={accent}
+        onChange={event => onAccent(event.target.value)} />
+    </label>
   </div>;
 }
