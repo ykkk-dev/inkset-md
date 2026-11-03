@@ -10,7 +10,9 @@ export function ThemeBar({ accent, onAccent }: Props) {
       <i aria-hidden="true" style={{ backgroundColor: theme.accent }} />{theme.name}
     </button>)}
     <label className="custom-color">
-      <span aria-hidden="true">☷</span> 自定义
+      {presets.some(theme => theme.accent === accent)
+        ? <span aria-hidden="true">☷</span>
+        : <i aria-hidden="true" style={{ backgroundColor: accent }} />} 自定义
       <input type="color" aria-label="自定义主题颜色" value={accent}
         onChange={event => onAccent(event.target.value)} />
     </label>
