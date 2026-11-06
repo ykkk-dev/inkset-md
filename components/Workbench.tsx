@@ -29,7 +29,9 @@ export function Workbench() {
     }
   }
   return <main className="workspace">
-    <Header><button className="copy" disabled={!html}
+    <Header><small className="save-status" role="status">
+      <span aria-hidden="true">{status === "草稿已保存" ? "✓" : "·"} </span>{status}
+    </small><button className="copy" disabled={!html}
       onClick={copy}><span className="copy-icon" aria-hidden="true" />复制到公众号</button></Header>
     <div className="controls"><h1>文稿编辑器</h1><ThemeBar accent={accent} onAccent={accent => update({ accent })} /></div>
     <div className="mobile-switch" aria-label="工作区视图">
