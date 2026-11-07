@@ -15,6 +15,14 @@ export function useDraft() {
     } catch {
       setStatus("本地存储不可用");
     }
+    function sync(event: StorageEvent) {
+      if (event.key !== storageKey && event.key !== null) return;
+      const saved = decodeDraft(event.newValue);
+      setDraft(saved ?? initialDraft);
+      setStatus(saved ? "草稿已保存" : "本地草稿");
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
 
   function update(patch: Partial<Draft>) {
