@@ -97,3 +97,11 @@ button:disabled { cursor: default; opacity: .55; }
 .save-status span { color: var(--green); font-weight: 700; }
 @media (max-width: 580px) { .save-status { display: none; } }
 @media (max-width: 580px) { .save-status:has(+ button):not(:empty) { display: inline; font-size: 11px; } .actions { gap: 8px; } }
+
+.mode { background: transparent; border: 0; border-left: 1px solid var(--line); padding: 0 4px 0 16px; font-size: 25px; line-height: 1; }
+.workspace[data-dark="true"] {
+  color-scheme: dark; --ink: #e0e9e1; --muted: #b1bdb2; --line: #39453c; --surface: #202922;
+  --canvas: #18201a; --panel-bar: #263029; --soft: #34483a; --green: #356f4d;
+  background: var(--canvas); color: var(--ink);
+}
+.paper { color-scheme: light; }

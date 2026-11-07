@@ -11,7 +11,7 @@ import { ThemeBar } from "./ThemeBar";
 import { Header } from "./Header";
 
 export function Workbench() {
-  const { draft: { source, accent }, update, status } = useDraft();
+  const { draft: { source, accent, dark }, update, status } = useDraft();
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [notice, setNotice] = useState("");
   const html = useMemo(() => renderArticle(source, accent), [source, accent]);
@@ -28,10 +28,13 @@ export function Workbench() {
       setNotice("复制失败，请选中预览正文后手动复制");
     }
   }
-  return <main className="workspace">
+  return <main className="workspace" data-dark={dark}>
     <Header><small className="save-status" role="status">
       <span aria-hidden="true">{status === "草稿已保存" ? "✓" : "·"} </span>{status}
-    </small><button className="copy" disabled={!html}
+    </small>
+    <button className="mode" aria-label={dark ? "切换至浅色模式" : "切换至暗色模式"}
+      onClick={() => update({ dark: !dark })}>{dark ? "☀" : "☾"}</button>
+    <button className="copy" disabled={!html}
       onClick={copy}><span className="copy-icon" aria-hidden="true" />复制到公众号</button></Header>
     <div className="controls"><h1>文稿编辑器</h1><ThemeBar accent={accent} onAccent={accent => update({ accent })} /></div>
     <div className="mobile-switch" aria-label="工作区视图">
