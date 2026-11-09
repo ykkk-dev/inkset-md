@@ -95,8 +95,18 @@ button:disabled { cursor: default; opacity: .55; }
 
 .save-status { font-size: 13px; color: var(--muted); }
 .save-status span { color: var(--green); font-weight: 700; }
-@media (max-width: 580px) { .save-status { display: none; } }
-@media (max-width: 580px) { .save-status:has(+ button):not(:empty) { display: inline; font-size: 11px; } .actions { gap: 8px; } }
+@media (max-width: 580px) {
+  .save-status { font-size: 11px; }
+  .actions { gap: 8px; }
+  .identity { gap: 7px; }
+  .mode { padding-left: 8px; }
+  .copy { padding-inline: 9px; }
+}
+@media (max-width: 365px) {
+  .topbar { padding-inline: 8px; }
+  .identity strong { font-size: 18px; }
+  .actions { gap: 5px; }
+}
 
 .mode { background: transparent; border: 0; border-left: 1px solid var(--line); padding: 0 4px 0 16px; font-size: 25px; line-height: 1; }
 .workspace[data-dark="true"] {
