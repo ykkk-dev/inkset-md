@@ -8,7 +8,7 @@ export function Editor({ value, onChange }: Props) {
     <div className="pane-head"><strong><span className="md-mark" aria-hidden="true">M↓</span>Markdown</strong><small>字数：{Array.from(value.replace(/\s/g, "")).length}</small></div>
     <div className="writing-area">
       <div ref={ruler} className="line-ruler" aria-hidden="true">
-        {value.split("\n").map((line, i) => <div data-line={i + 1} key={i}>{line || "\u200b"}</div>)}
+        {value.split("\n").map((line, i) => <div data-line={i + 1} key={i}>{line + "\u200b"}</div>)}
       </div>
       <textarea onScroll={event => { if (ruler.current) ruler.current.scrollTop = event.currentTarget.scrollTop; }} aria-label="Markdown 原文" spellCheck={false} value={value}
       onChange={event => onChange(event.target.value)} placeholder="从一个标题开始……" />
