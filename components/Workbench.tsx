@@ -41,7 +41,10 @@ export function Workbench() {
       <button aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>编辑</button>
       <button aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>预览</button>
     </div>
-    <div className="panes" data-pane={pane}><Editor value={source} onChange={source => update({ source })} /><Preview html={html} /></div>
+    <div className="panes" data-pane={pane}>
+      <Editor value={source} onChange={source => update({ source })} />
+      <Preview html={html} />
+    </div>
     <div className="notice" role="status">{notice}</div>
   </main>;
 }
