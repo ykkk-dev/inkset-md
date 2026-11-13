@@ -13,6 +13,7 @@ import { Header } from "./Header";
 export function Workbench() {
   const { draft: { source, accent, dark }, update, status } = useDraft();
   const [pane, setPane] = useState<"edit" | "preview">("edit");
+  const [copying, setCopying] = useState(false);
   const [notice, setNotice] = useState("");
   const html = useMemo(() => renderArticle(source, accent), [source, accent]);
   useEffect(() => {
@@ -21,11 +22,14 @@ export function Workbench() {
     return () => window.clearTimeout(timer);
   }, [notice]);
   async function copy() {
+    setCopying(true);
     try {
       await copyArticle(html, articleText(html));
       setNotice("已复制，可粘贴到公众号后台");
     } catch {
       setNotice("复制失败，请选中预览正文后手动复制");
+    } finally {
+      setCopying(false);
     }
   }
   return <main className="workspace" data-dark={dark}>
@@ -34,7 +38,7 @@ export function Workbench() {
     </small>
     <button className="mode" aria-label={dark ? "切换至浅色模式" : "切换至暗色模式"}
       onClick={() => update({ dark: !dark })}>{dark ? "☀" : "☾"}</button>
-    <button className="copy" disabled={!html}
+    <button className="copy" disabled={!html || copying}
       onClick={copy}><span className="copy-icon" aria-hidden="true" />复制到公众号</button></Header>
     <div className="controls"><h1>文稿编辑器</h1><ThemeBar accent={accent} onAccent={accent => update({ accent })} /></div>
     <div className="mobile-switch" aria-label="工作区视图">
