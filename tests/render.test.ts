@@ -15,3 +15,13 @@ describe("article rendering", () => {
     expect(renderArticle("<aside>原稿</aside>")).toContain("&lt;aside&gt;");
   });
 });
+
+test("preset colors reach both headings and quotation styles", () => {
+  for (const color of ["#205c39", "#a34f42", "#305782", "#543210"]) {
+    const html = renderArticle("## 章节\n\n> 引文", color);
+    expect(html.match(new RegExp(color, "g"))?.length).toBeGreaterThan(1);
+  }
+});
+test("invalid theme values fall back to the default", () => {
+  expect(renderArticle("# 标题", "red;opacity:0")).toBe(renderArticle("# 标题"));
+});
