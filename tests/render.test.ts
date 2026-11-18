@@ -25,3 +25,18 @@ test("preset colors reach both headings and quotation styles", () => {
 test("invalid theme values fall back to the default", () => {
   expect(renderArticle("# 标题", "red;opacity:0")).toBe(renderArticle("# 标题"));
 });
+
+test("aligned table cells retain a single merged style", () => {
+  const html = renderArticle("| 名称 | 数量 |\n| :--- | ---: |\n| 木梳 | 2 |");
+  const cells = html.match(/<t[dh] [^>]+>/g) ?? [];
+  expect(cells).toHaveLength(4);
+  for (const [i, cell] of cells.entries()) {
+    expect(cell.match(/style=/g)).toHaveLength(1);
+    expect(cell).toContain(i % 2 ? "text-align:right" : "text-align:left");
+  }
+});
+test("image alt text survives responsive sizing", () => {
+  const html = renderArticle("![路口](https://example.org/street.jpg)");
+  expect(html).toContain('alt="路口"');
+  expect(html).toContain("max-width:100%");
+});
