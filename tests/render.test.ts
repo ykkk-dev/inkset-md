@@ -40,3 +40,14 @@ test("image alt text survives responsive sizing", () => {
   expect(html).toContain('alt="路口"');
   expect(html).toContain("max-width:100%");
 });
+
+test("highlighted code uses inline colors", () => {
+  const html = renderArticle("~~~ts\nconst count = 12\n~~~");
+  expect(html).toContain('<span style="color:');
+  expect(html).not.toContain('class="hljs');
+});
+test("unknown languages and indented code escape markup", () => {
+  for (const source of ["~~~unknown\n<em>hi</em>\n~~~", "    <em>hi</em>"]) {
+    expect(renderArticle(source)).toContain("&lt;em&gt;hi&lt;/em&gt;");
+  }
+});
