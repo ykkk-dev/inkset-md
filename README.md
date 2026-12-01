@@ -30,3 +30,9 @@ bun run build
 ```
 
 静态站点输出到 `out/`。本地构建默认部署在根路径；部署至项目子路径时可设置 `PAGES_BASE_PATH=/md-wechat`。
+
+## GitHub Pages
+
+本仓库使用 GitHub Actions 构建和部署。首次部署时，在仓库 Settings → Pages → Build and deployment 中将 Source 设为 **GitHub Actions**。推送到 main 会执行测试、类型检查、构建及部署；拉取请求仅执行检查。
+
+提交历史按照 2026 年 9 月至 12 月的开发计划回溯整理，日期用于呈现各阶段的实现顺序。
