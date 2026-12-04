@@ -123,3 +123,14 @@ button:disabled { cursor: default; opacity: .55; }
 .line-ruler div { position: relative; }
 .line-ruler div::before { content: attr(data-line); position: absolute; right: calc(100% + 13px); width: 28px; text-align: right; color: var(--muted); opacity: .7; font-size: 11px; line-height: 25.9px; }
 .writing-area::before { content: ""; position: absolute; top: 0; bottom: 0; left: 43px; border-left: 1px solid var(--line); }
+
+@media (min-width: 741px) {
+  .identity strong { font-size: 27px; }
+  .subtitle { font-size: 17px; }
+  .controls h1 { font-size: 25px; }
+  .theme-bar { gap: 12px; }
+  .theme-bar button, .theme-label, .custom-color { font-size: 16px; }
+  .pane-head { flex-basis: 54px; }
+  .pane-head strong { font-size: 17px; }
+}
+@media (max-width: 415px) { .controls { display: grid; } }
