@@ -2,7 +2,7 @@
 
 在左侧写 Markdown，在右侧看文章的微信排版。点击「复制到公众号」，在公众号后台的正文编辑区粘贴即可。手机上用「编辑」和「预览」切换视图。
 
-[打开在线编辑器](https://ykkk-dev.github.io/md-wechat/)
+[Vercel 站点](https://md-wechat-ykkk.vercel.app/)
 
 ![桌面端 Markdown 编辑与公众号文章实时预览](docs/desktop.png)
 
@@ -40,10 +40,10 @@ bun run typecheck
 bun run build
 ```
 
-静态站点输出到 `out/`。本地构建默认部署在根路径；部署至项目子路径时可设置 `PAGES_BASE_PATH=/md-wechat`。
+静态站点输出到 `out/`，使用站点根路径。
 
-## GitHub Pages
+## 部署
 
-本仓库已通过 gh-pages 分支启用 GitHub Pages。新仓库复用时，可在 Settings → Pages → Build and deployment 中选择 **GitHub Actions** 作为发布来源。推送到 main 会执行测试、类型检查、构建及部署；拉取请求仅执行检查。
+Vercel 通过已连接的 Git 仓库自动部署。推送到 `main` 或提交拉取请求时，GitHub Actions 会运行单元测试、类型检查和生产构建。
 
 提交历史按照 2026 年 9 月至 12 月的开发计划回溯整理，日期用于呈现各阶段的实现顺序。
