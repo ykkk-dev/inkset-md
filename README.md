@@ -2,7 +2,7 @@
 
 在左侧写 Markdown，在右侧看文章的微信排版。点击「复制到公众号」，在公众号后台的正文编辑区粘贴即可。手机上用「编辑」和「预览」切换视图。
 
-[打开墨排 Inkset](https://inksetmd.vercel.app/)
+[打开墨排 Inkset](https://inkset-md.vercel.app/)
 
 ![桌面端 Markdown 编辑与公众号文章实时预览](docs/desktop.png)
 
