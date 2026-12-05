@@ -2,6 +2,15 @@
 
 在左侧写 Markdown，在右侧看文章的微信排版。点击「复制到公众号」，在公众号后台的正文编辑区粘贴即可。手机上用「编辑」和「预览」切换视图。
 
+![桌面端 Markdown 编辑与公众号文章实时预览](docs/desktop.png)
+
+<details>
+<summary>查看手机预览</summary>
+
+<img src="docs/mobile.png" width="320" alt="手机端公众号文章预览">
+
+</details>
+
 ## 本地运行
 
 安装 Bun 和 Node.js 24 后，在项目目录执行以下命令。
