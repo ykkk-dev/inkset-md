@@ -134,3 +134,10 @@ button:disabled { cursor: default; opacity: .55; }
   .pane-head strong { font-size: 17px; }
 }
 @media (max-width: 415px) { .controls { display: grid; } }
+
+@media (max-width: 490px) {
+  .topbar { position: relative; flex: 0 0 60px; white-space: nowrap; }
+  .save-status { position: absolute; right: 16px; top: calc(100% + 16px); }
+  .controls { display: grid; }
+  .mode { padding-left: 4px; border-left: 0; }
+}
