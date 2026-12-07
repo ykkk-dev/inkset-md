@@ -51,3 +51,62 @@ test("unknown languages and indented code escape markup", () => {
     expect(renderArticle(source)).toContain("&lt;em&gt;hi&lt;/em&gt;");
   }
 });
+
+describe("structure conversion", () => {
+  const openingTags = (html: string) => html.match(/<[a-z][a-z0-9]*(?=[\s>])[^>]*>/g) ?? [];
+
+  test("nested lists keep their order and each level is styled", () => {
+    const html = renderArticle("- 甲\n  - 乙\n    1. 丙");
+    const lists = html.match(/<(ul|ol) style="[^"]*"/g) ?? [];
+    expect(lists).toHaveLength(3);
+    expect(lists[0]).toContain("list-style-type:disc");
+    expect(lists[1]).toContain("list-style-type:disc");
+    expect(lists[2]).toContain("list-style-type:decimal");
+    expect(html.match(/<li style="/g)).toHaveLength(3);
+    expect(html.indexOf("甲")).toBeLessThan(html.indexOf("乙"));
+    expect(html.indexOf("乙")).toBeLessThan(html.indexOf("丙"));
+  });
+
+  test("quotes may hold paragraphs, lists and nested quotes", () => {
+    const html = renderArticle("> 第一段\n>\n> - 条目\n> > 嵌套", "#305782");
+    expect(html.match(/<blockquote style="[^"]*#305782/g)).toHaveLength(2);
+    const inner = html.slice(html.indexOf("<blockquote"), html.lastIndexOf("</blockquote>"));
+    for (const tag of ["<p style=", "<ul style=", "<li style="]) expect(inner).toContain(tag);
+    expect(inner.indexOf("嵌套")).toBeGreaterThan(inner.indexOf("条目"));
+  });
+
+  test("plain tables style every header and body cell", () => {
+    const html = renderArticle("| 时段 | 人数 |\n| --- | --- |\n| 早 | 3 |\n| 晚 | 5 |");
+    expect(html).toContain('<table style="border-collapse:collapse');
+    expect(html.match(/<th style="[^"]*font-weight:700/g)).toHaveLength(2);
+    expect(html.match(/<td style="[^"]*vertical-align:top/g)).toHaveLength(4);
+    expect(html).not.toContain("text-align");
+  });
+
+  test("code blocks keep line breaks and escape plain fences", () => {
+    const html = renderArticle("~~~\nif (a < b) {\n  go()\n}\n~~~");
+    expect(html).toContain('<pre style="');
+    expect(html).toContain('<samp style="');
+    expect(html).toContain("if (a &lt; b) {\n  go()\n}");
+    expect(html).not.toContain("<span");
+  });
+
+  test("inline code escapes markup and soft breaks become <br>", () => {
+    const html = renderArticle("第一行 `x<y`\n第二行");
+    expect(html).toContain(">x&lt;y</code>");
+    expect(html).toContain("<br>");
+  });
+
+  test("unsafe link schemes are not turned into anchors", () => {
+    const html = renderArticle("[点我](javascript:alert(1))");
+    expect(html).not.toContain("<a ");
+    expect(html).not.toContain('href="javascript');
+  });
+
+  test("every generated opening tag has at most one style attribute", () => {
+    const source = "# 标题\n\n> **引** *用*\n\n- [链接](https://example.org)\n\n| a | b |\n| :-: | - |\n| 1 | 2 |\n\n~~~ts\nconst a = 1\n~~~\n\n---";
+    for (const tag of openingTags(renderArticle(source))) {
+      expect((tag.match(/style=/g) ?? []).length).toBeLessThanOrEqual(1);
+    }
+  });
+});
