@@ -14,6 +14,7 @@ export function articleStyles(accent: string = presets[0].accent): Record<string
     ul: "margin:0 0 1em;padding-left:1.7em;list-style-type:disc",
     ol: "margin:0 0 1em;padding-left:1.7em;list-style-type:decimal",
     li: "margin:.18em 0",
+    nestedList: "margin:.18em 0 0",
     a: "color:" + accent + ";text-decoration:underline;overflow-wrap:anywhere",
     strong: "font-weight:700",
     em: "font-style:italic",

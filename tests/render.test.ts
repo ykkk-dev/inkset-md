@@ -67,6 +67,22 @@ describe("structure conversion", () => {
     expect(html.indexOf("乙")).toBeLessThan(html.indexOf("丙"));
   });
 
+  test("nested lists drop the paragraph-sized bottom gap", () => {
+    const html = renderArticle("- 甲\n  - 乙\n\n3. 丙\n\n   4. 丁\n");
+    const lists = html.match(/<(ul|ol) [^>]*>/g) ?? [];
+    expect(lists).toHaveLength(4);
+    for (const outer of [lists[0], lists[2]]) {
+      expect(outer).toContain('style="margin:0 0 1em;');
+      expect(outer).not.toContain("margin:.18em 0 0");
+    }
+    for (const inner of [lists[1], lists[3]]) {
+      expect(inner.match(/style=/g)).toHaveLength(1);
+      expect(inner).toMatch(/;margin:\.18em 0 0"/);
+      expect(inner).not.toContain("data-nested");
+    }
+    expect(lists[3]).toContain('start="4"');
+  });
+
   test("quotes may hold paragraphs, lists and nested quotes", () => {
     const html = renderArticle("> 第一段\n>\n> - 条目\n> > 嵌套", "#305782");
     expect(html.match(/<blockquote style="[^"]*#305782/g)).toHaveLength(2);
