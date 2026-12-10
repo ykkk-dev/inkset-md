@@ -46,6 +46,21 @@ test("highlighted code uses inline colors", () => {
   expect(html).toContain('<span style="color:');
   expect(html).not.toContain('class="hljs');
 });
+test("common languages and their aliases are highlighted", () => {
+  const samples: Record<string, string> = {
+    py: "def greet(name):\n    return f'hi {name}'",
+    go: "func main() {\n\treturn\n}",
+    java: "public class App { }",
+    sql: "SELECT id FROM posts WHERE draft = 0;",
+    yml: "title: 墨排\ntags:\n  - markdown",
+    md: "# 标题\n\n- 列表",
+  };
+  for (const [language, code] of Object.entries(samples)) {
+    const html = renderArticle("~~~" + language + "\n" + code + "\n~~~");
+    expect(html).toContain('<span style="color:');
+    expect(html).not.toContain('class="hljs');
+  }
+});
 test("unknown languages and indented code escape markup", () => {
   for (const source of ["~~~unknown\n<em>hi</em>\n~~~", "    <em>hi</em>"]) {
     expect(renderArticle(source)).toContain("&lt;em&gt;hi&lt;/em&gt;");

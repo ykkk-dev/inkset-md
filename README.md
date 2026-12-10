@@ -28,7 +28,7 @@ bun run dev
 
 - 「松石」「朱砂」「靛青」提供三套配色，「自定义」可选择自己的主题色。桌面端可切换到手机阅读宽度。
 - 复制内容同时包含带行内样式的 HTML 和纯文本。若浏览器限制剪贴板，可以选中预览正文手动复制。
-- 围栏代码支持 JavaScript、TypeScript、JSON、Shell、CSS 和 HTML。其他语言会保留原始缩进。
+- 围栏代码支持 JavaScript、TypeScript、JSON、Shell、CSS、HTML、Python、Go、Java、SQL、YAML 和 Markdown（可用 py、yml、md 等简写）。其他语言会保留原始缩进。
 - 图片使用 Markdown 中的地址。发布前请在公众号后台预览图片、链接和表格，必要时将图片重新上传至公众号素材库。
 - 当前文稿、配色和暗色模式会保存在本浏览器的 localStorage。清理站点数据会删除草稿；需要长期留存的原稿请另存一份。
 
