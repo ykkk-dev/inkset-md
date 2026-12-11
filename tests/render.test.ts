@@ -141,3 +141,46 @@ describe("structure conversion", () => {
     }
   });
 });
+
+describe("external links become footnotes", () => {
+  test("external links lose their href and gain a superscript number", () => {
+    const html = renderArticle("见 [官网](https://example.org)");
+    expect(html).not.toContain("<a ");
+    expect(html).toContain('官网<sup style="font-size:.72em;line-height:0;color:#205c39">[1]</sup>');
+    expect(html).toContain("参考链接");
+    expect(html).toContain("[1] https://example.org");
+  });
+
+  test("the same address reuses its number and others count up", () => {
+    const html = renderArticle("[甲](https://a.example) [乙](https://b.example) [再甲](https://a.example) <https://c.example>");
+    expect(html.match(/<sup [^>]*>\[1\]<\/sup>/g)).toHaveLength(2); // 甲 and 再甲 share the first number
+    expect(html).toContain("再甲<sup");
+    expect(html).toContain("[2] https://b.example");
+    expect(html).toContain("[3] https://c.example");
+    expect(html.match(/<hr /g)).toHaveLength(1);
+  });
+
+  test("anchors, mail links and unsafe schemes are left alone", () => {
+    const html = renderArticle("[锚点](#top) [邮件](mailto:a@b.c) [坏](javascript:alert(1))");
+    expect(html).toContain('href="#top"');
+    expect(html).toContain('href="mailto:a@b.c"');
+    expect(html).not.toContain("<sup");
+    expect(html).not.toContain("参考链接");
+  });
+
+  test("links in lists, quotes and tables are collected", () => {
+    const html = renderArticle("- [一](https://one.example)\n\n> [二](https://two.example)\n\n| 链接 |\n| --- |\n| [三](https://three.example) |");
+    for (const [i, host] of ["one", "two", "three"].entries()) {
+      expect(html).toContain("[" + (i + 1) + "] https://" + host + ".example");
+    }
+    expect(html).not.toContain("<a ");
+  });
+
+  test("reference addresses are escaped and a trailing divider is not doubled", () => {
+    const html = renderArticle("[查](https://example.org/?a=1&b=2)\n\n---");
+    expect(html).toContain("[1] https://example.org/?a=1&amp;b=2");
+    expect(html).toMatch(/<hr [^>]*>\s*<p [^>]*>参考链接<\/p>/);
+    expect(html.match(/<hr /g)).toHaveLength(1);
+    expect(renderArticle("没有链接\n\n---")).not.toContain("参考链接");
+  });
+});

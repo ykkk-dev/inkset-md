@@ -11,6 +11,52 @@ markdown.renderer.rules.fence = (tokens, index) => {
   return "<pre><samp>" + content + "</samp></pre>\n";
 };
 
+// 公众号正文不保留外部链接：外链改为「文字 + 上标序号」，并在文末列出参考链接。
+const isExternal = (href: string) => /^(?:https?:)?\/\//i.test(href);
+let footnotes: string[] = [];
+
+markdown.core.ruler.push("external_footnotes", (state) => {
+  footnotes = [];
+  for (const block of state.tokens) {
+    const children = block.children;
+    if (!children) continue;
+    for (let i = 0; i < children.length; i++) {
+      const token = children[i];
+      if (token.type !== "link_open") continue;
+      const href = String(token.attrGet("href") ?? "");
+      if (!isExternal(href)) continue;
+      let number = footnotes.indexOf(href) + 1;
+      if (number === 0) number = footnotes.push(href);
+      token.meta = { footnote: number };
+      let depth = 0;
+      for (let j = i; j < children.length; j++) {
+        if (children[j].type === "link_open") depth++;
+        else if (children[j].type === "link_close" && --depth === 0) {
+          const mark = new state.Token("html_inline", "", 0);
+          mark.content = "<sup>[" + number + "]</sup>";
+          children.splice(j + 1, 0, mark);
+          break;
+        }
+      }
+    }
+  }
+});
+
+const renderLinkOpen = markdown.renderer.rules.link_open
+  ?? ((tokens, index, options, _env, self) => self.renderToken(tokens, index, options));
+markdown.renderer.rules.link_open = (tokens, index, options, env, self) =>
+  tokens[index].meta?.footnote ? "" : renderLinkOpen(tokens, index, options, env, self);
+const renderLinkClose = markdown.renderer.rules.link_close
+  ?? ((tokens, index, options, _env, self) => self.renderToken(tokens, index, options));
+markdown.renderer.rules.link_close = (tokens, index, options, env, self) => {
+  for (let j = index - 1; j >= 0; j--) {
+    if (tokens[j].type === "link_open") {
+      return tokens[j].meta?.footnote ? "" : renderLinkClose(tokens, index, options, env, self);
+    }
+  }
+  return renderLinkClose(tokens, index, options, env, self);
+};
+
 // Lists inside a list item sit tight against their parent instead of leaving a 1em gap.
 markdown.core.ruler.push("mark_nested_lists", (state) => {
   let depth = 0;
@@ -34,7 +80,10 @@ export function renderArticle(source: string, accent?: string): string {
   // markdown-it emits a style attribute for aligned table cells. Merge it with ours.
   const aligned = markup.replace(/<(td|th) style="text-align:(left|center|right)">/g,
     (_, name: string, align: string) => "<" + name + ' data-align="' + align + '">');
-  const body = aligned.replace(/<([a-z][a-z0-9]*)(?=[\s>])/g, (tag, name: string) =>
+  const references = footnotes.length === 0 ? ""
+    : (/<hr>\s*$/.test(aligned) ? "" : "<hr>") + "<p>参考链接</p>"
+    + footnotes.map((href, i) => "<p>[" + (i + 1) + "] " + markdown.utils.escapeHtml(href) + "</p>").join("");
+  const body = (aligned + references).replace(/<([a-z][a-z0-9]*)(?=[\s>])/g, (tag, name: string) =>
     styles[name] ? tag + ' style="' + styles[name] + '"' : tag
   ).replace(/(<(?:td|th) style="[^"]*)" data-align="(left|center|right)"/g, '$1;text-align:$2"')
     .replace(/(<(?:ul|ol) style="[^"]*)"([^>]*) data-nested=""/g, '$1;' + styles.nestedList + '"$2');

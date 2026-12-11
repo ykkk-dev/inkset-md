@@ -27,6 +27,7 @@ export function articleStyles(accent: string = presets[0].accent): Record<string
     table: "border-collapse:collapse;width:100%;table-layout:fixed;margin:1.2em 0;font-size:.92em",
     th: "border:1px solid #d5ddd5;padding:.5em .65em;background:" + themeTint(accent) + ";font-weight:700",
     td: "border:1px solid #d5ddd5;padding:.5em .65em;vertical-align:top;overflow-wrap:anywhere",
+    sup: "font-size:.72em;line-height:0;color:" + accent,
     p: "margin:0 0 1em",
   };
 }
