@@ -41,6 +41,23 @@ test("image alt text survives responsive sizing", () => {
   expect(html).toContain("max-width:100%");
 });
 
+test("a standalone image with alt text gets a caption", () => {
+  const html = renderArticle("![清晨的<路口>](https://example.org/street.jpg)");
+  expect(html).toContain('<figure style="');
+  expect(html).toMatch(/<figcaption style="[^"]+">清晨的&lt;路口&gt;<\/figcaption><\/figure>/);
+  const image = html.match(/<img [^>]+>/)?.[0] ?? "";
+  expect(image.match(/style=/g)).toHaveLength(1);
+  expect(image).toContain("margin:0 auto .5em");
+  expect(image).not.toContain("data-figure");
+});
+test("inline images and images without alt text stay uncaptioned", () => {
+  for (const source of ["![](https://example.org/a.jpg)", "见图 ![路口](https://example.org/a.jpg)", "- ![路口](https://example.org/a.jpg)"]) {
+    const html = renderArticle(source);
+    expect(html).not.toContain("<figure");
+    expect(html).not.toContain("<figcaption");
+  }
+});
+
 test("highlighted code uses inline colors", () => {
   const html = renderArticle("~~~ts\nconst count = 12\n~~~");
   expect(html).toContain('<span style="color:');

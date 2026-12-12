@@ -69,6 +69,28 @@ markdown.core.ruler.push("mark_nested_lists", (state) => {
   }
 });
 
+// 单独成段且带 alt 的图片改为 figure，alt 作为图注显示在图片下方。
+markdown.core.ruler.push("image_captions", (state) => {
+  const tokens = state.tokens;
+  for (let i = 1; i + 1 < tokens.length; i++) {
+    const open = tokens[i - 1], children = tokens[i].children;
+    if (open.type !== "paragraph_open" || open.hidden || children?.length !== 1) continue;
+    const image = children[0];
+    if (image.type !== "image" || !image.content.trim()) continue;
+    open.tag = tokens[i + 1].tag = "figure";
+    image.attrSet("data-figure", "");
+  }
+});
+
+const renderImage = markdown.renderer.rules.image!;
+markdown.renderer.rules.image = (tokens, index, options, env, self) => {
+  const token = tokens[index];
+  const html = renderImage(tokens, index, options, env, self);
+  if (token.attrIndex("data-figure") < 0) return html;
+  const caption = self.renderInlineAsText(token.children ?? [], options, env).trim();
+  return html + "<figcaption>" + markdown.utils.escapeHtml(caption) + "</figcaption>";
+};
+
 markdown.renderer.rules.code_block = (tokens, index) =>
   "<pre><samp>" + markdown.utils.escapeHtml(tokens[index].content) + "</samp></pre>\n";
 
@@ -86,6 +108,7 @@ export function renderArticle(source: string, accent?: string): string {
   const body = (aligned + references).replace(/<([a-z][a-z0-9]*)(?=[\s>])/g, (tag, name: string) =>
     styles[name] ? tag + ' style="' + styles[name] + '"' : tag
   ).replace(/(<(?:td|th) style="[^"]*)" data-align="(left|center|right)"/g, '$1;text-align:$2"')
-    .replace(/(<(?:ul|ol) style="[^"]*)"([^>]*) data-nested=""/g, '$1;' + styles.nestedList + '"$2');
+    .replace(/(<(?:ul|ol) style="[^"]*)"([^>]*) data-nested=""/g, '$1;' + styles.nestedList + '"$2')
+    .replace(/(<img style="[^"]*)"([^>]*) data-figure=""/g, '$1;' + styles.figureImage + '"$2');
   return '<section style="' + styles.section + '">' + body + '</section>';
 }
