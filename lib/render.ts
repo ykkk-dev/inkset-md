@@ -91,6 +91,30 @@ markdown.renderer.rules.image = (tokens, index, options, env, self) => {
   return html + "<figcaption>" + markdown.utils.escapeHtml(caption) + "</figcaption>";
 };
 
+// 表格：外层包一层可横向滚动的容器；正文偶数行加斑马纹；五列及以上的宽表按内容撑开，表头不换行。
+const WIDE_TABLE_COLUMNS = 5;
+markdown.core.ruler.push("table_layout", (state) => {
+  const tokens = state.tokens;
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== "table_open") continue;
+    let end = i, columns = 0, row = 0, inBody = false;
+    for (; end < tokens.length && tokens[end].type !== "table_close"; end++) {
+      const token = tokens[end];
+      if (token.type === "th_open") columns++;
+      else if (token.type === "tbody_open") inBody = true;
+      else if (inBody && token.type === "tr_open" && ++row % 2 === 0) token.attrSet("data-stripe", "");
+    }
+    if (columns < WIDE_TABLE_COLUMNS) continue;
+    tokens[i].attrSet("data-wide", "");
+    for (let j = i; j < end; j++) if (tokens[j].type === "th_open") tokens[j].attrSet("data-wide", "");
+  }
+});
+
+markdown.renderer.rules.table_open = (tokens, index, options, _env, self) =>
+  '<section data-table-scroll="">' + self.renderToken(tokens, index, options);
+markdown.renderer.rules.table_close = (tokens, index, options, _env, self) =>
+  self.renderToken(tokens, index, options) + "</section>\n";
+
 markdown.renderer.rules.code_block = (tokens, index) =>
   "<pre><samp>" + markdown.utils.escapeHtml(tokens[index].content) + "</samp></pre>\n";
 
@@ -100,8 +124,8 @@ export function renderArticle(source: string, accent?: string): string {
   const styles = articleStyles(accent);
   // Only opening tags produced by markdown-it enter this pass. Raw HTML is escaped.
   // markdown-it emits a style attribute for aligned table cells. Merge it with ours.
-  const aligned = markup.replace(/<(td|th) style="text-align:(left|center|right)">/g,
-    (_, name: string, align: string) => "<" + name + ' data-align="' + align + '">');
+  const aligned = markup.replace(/<(td|th) style="text-align:(left|center|right)"/g,
+    (_, name: string, align: string) => "<" + name + ' data-align="' + align + '"');
   const references = footnotes.length === 0 ? ""
     : (/<hr>\s*$/.test(aligned) ? "" : "<hr>") + "<p>参考链接</p>"
     + footnotes.map((href, i) => "<p>[" + (i + 1) + "] " + markdown.utils.escapeHtml(href) + "</p>").join("");
@@ -109,6 +133,10 @@ export function renderArticle(source: string, accent?: string): string {
     styles[name] ? tag + ' style="' + styles[name] + '"' : tag
   ).replace(/(<(?:td|th) style="[^"]*)" data-align="(left|center|right)"/g, '$1;text-align:$2"')
     .replace(/(<(?:ul|ol) style="[^"]*)"([^>]*) data-nested=""/g, '$1;' + styles.nestedList + '"$2')
-    .replace(/(<img style="[^"]*)"([^>]*) data-figure=""/g, '$1;' + styles.figureImage + '"$2');
+    .replace(/(<img style="[^"]*)"([^>]*) data-figure=""/g, '$1;' + styles.figureImage + '"$2')
+    .replace(/<section style="[^"]*" data-table-scroll="">/g, '<section style="' + styles.tableScroll + '">')
+    .replace(/(<(?:table|th) style="[^"]*)"([^>]*) data-wide=""/g, (_, open: string, rest: string) =>
+      open + ";" + (open.startsWith("<table") ? styles.tableWide : styles.thWide) + '"' + rest)
+    .replace(/<tr data-stripe="">/g, '<tr style="' + styles.trStripe + '">');
   return '<section style="' + styles.section + '">' + body + '</section>';
 }

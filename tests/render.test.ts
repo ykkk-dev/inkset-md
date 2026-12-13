@@ -131,6 +131,32 @@ describe("structure conversion", () => {
     expect(html).not.toContain("text-align");
   });
 
+  test("tables sit in a horizontal scroll wrapper and stripe even body rows", () => {
+    const html = renderArticle("| 时段 | 人数 |\n| --- | --: |\n| 早 | 3 |\n| 午 | 4 |\n| 晚 | 5 |");
+    expect(html).toMatch(/<section style="[^"]*overflow-x:auto[^"]*"><table /);
+    expect(html).toMatch(/<\/table>\s*<\/section>/);
+    const rows = html.match(/<tr[^>]*>/g) ?? [];
+    expect(rows).toEqual(["<tr>", "<tr>", '<tr style="background:#f7f9f6">', "<tr>"]);
+    expect(html).toContain("table-layout:fixed");
+    expect(html).not.toContain("white-space:nowrap");
+    expect(html).not.toMatch(/data-(stripe|wide|table-scroll)/);
+  });
+
+  test("wide tables size to content and keep headers on one line", () => {
+    const html = renderArticle("| 一 | 二 | 三 | 四 | 五 |\n| - | :-: | - | - | - |\n| 1 | 2 | 3 | 4 | 5 |");
+    const table = html.match(/<table [^>]*>/)?.[0] ?? "";
+    expect(table.match(/style=/g)).toHaveLength(1);
+    expect(table).toMatch(/table-layout:auto;width:auto;min-width:100%"/);
+    const headers = html.match(/<th [^>]*>/g) ?? [];
+    expect(headers).toHaveLength(5);
+    for (const th of headers) {
+      expect(th.match(/style=/g)).toHaveLength(1);
+      expect(th).toContain("white-space:nowrap");
+    }
+    expect(headers[1]).toContain("text-align:center");
+    expect(html).not.toContain("data-wide");
+  });
+
   test("code blocks keep line breaks and escape plain fences", () => {
     const html = renderArticle("~~~\nif (a < b) {\n  go()\n}\n~~~");
     expect(html).toContain('<pre style="');
