@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Editor } from "./Editor";
 import { articleText } from "../lib/plain-text";
 import { copyArticle } from "../lib/clipboard";
 import { renderArticle } from "../lib/render";
+import { scrollTopFor } from "../lib/scroll";
 import { Preview } from "./Preview";
 import { useDraft } from "./useDraft";
 import { ThemeBar } from "./ThemeBar";
@@ -15,12 +16,17 @@ export function Workbench() {
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [copying, setCopying] = useState(false);
   const [notice, setNotice] = useState("");
+  const previewScroll = useRef<HTMLDivElement>(null);
   const html = useMemo(() => renderArticle(source, accent), [source, accent]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 3600);
     return () => window.clearTimeout(timer);
   }, [notice]);
+  function syncPreview(ratio: number) {
+    const box = previewScroll.current;
+    if (box && box.clientHeight) box.scrollTop = scrollTopFor(ratio, box.scrollHeight, box.clientHeight);
+  }
   async function copy() {
     setCopying(true);
     try {
@@ -46,8 +52,8 @@ export function Workbench() {
       <button aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>预览</button>
     </div>
     <div className="panes" data-pane={pane}>
-      <Editor value={source} onChange={source => update({ source })} />
-      <Preview html={html} />
+      <Editor value={source} onChange={source => update({ source })} onScrollRatio={syncPreview} />
+      <Preview html={html} scrollRef={previewScroll} />
     </div>
     <div className="notice" role="status">{notice}</div>
   </main>;

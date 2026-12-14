@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { articleStats } from "../lib/stats";
 import { gutterWidth, lineAtOffset } from "../lib/gutter";
+import { scrollRatio } from "../lib/scroll";
 
-type Props = { value: string; onChange: (value: string) => void };
+type Props = { value: string; onChange: (value: string) => void; onScrollRatio?: (ratio: number) => void };
 
-export function Editor({ value, onChange }: Props) {
+export function Editor({ value, onChange, onScrollRatio }: Props) {
   const stats = useMemo(() => articleStats(value), [value]);
   const ruler = useRef<HTMLDivElement>(null);
   const [activeLine, setActiveLine] = useState(1);
@@ -19,7 +20,11 @@ export function Editor({ value, onChange }: Props) {
       <div ref={ruler} className="line-ruler" aria-hidden="true">
         {lines}
       </div>
-      <textarea onScroll={event => { if (ruler.current) ruler.current.scrollTop = event.currentTarget.scrollTop; }} aria-label="Markdown 原文" spellCheck={false} value={value}
+      <textarea onScroll={event => {
+        const area = event.currentTarget;
+        if (ruler.current) ruler.current.scrollTop = area.scrollTop;
+        onScrollRatio?.(scrollRatio(area.scrollTop, area.scrollHeight, area.clientHeight));
+      }} aria-label="Markdown 原文" spellCheck={false} value={value}
       onSelect={event => track(event.currentTarget)}
       onChange={event => { onChange(event.target.value); track(event.target); }} placeholder="从一个标题开始……" />
     </div>
