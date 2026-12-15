@@ -69,6 +69,20 @@ markdown.core.ruler.push("mark_nested_lists", (state) => {
   }
 });
 
+// 任务列表：列表项以 [ ] 或 [x] 开头时换成 ☐ / ☑ 字符（公众号不支持复选框），并隐藏该项的列表符号。
+markdown.core.ruler.push("task_lists", (state) => {
+  const tokens = state.tokens;
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== "list_item_open") continue;
+    const inline = tokens[i + 1]?.type === "paragraph_open" ? tokens[i + 2] : undefined;
+    const first = inline?.type === "inline" ? inline.children?.[0] : undefined;
+    const match = first?.type === "text" ? /^\[([ xX])\][ \t]+(?=\S)/.exec(first.content) : null;
+    if (!first || !match) continue;
+    first.content = (match[1] === " " ? "☐ " : "☑ ") + first.content.slice(match[0].length);
+    tokens[i].attrSet("data-task", "");
+  }
+});
+
 // 单独成段且带 alt 的图片改为 figure，alt 作为图注显示在图片下方。
 markdown.core.ruler.push("image_captions", (state) => {
   const tokens = state.tokens;
@@ -133,6 +147,7 @@ export function renderArticle(source: string, accent?: string): string {
     styles[name] ? tag + ' style="' + styles[name] + '"' : tag
   ).replace(/(<(?:td|th) style="[^"]*)" data-align="(left|center|right)"/g, '$1;text-align:$2"')
     .replace(/(<(?:ul|ol) style="[^"]*)"([^>]*) data-nested=""/g, '$1;' + styles.nestedList + '"$2')
+    .replace(/(<li style="[^"]*)" data-task=""/g, '$1;' + styles.taskItem + '"')
     .replace(/(<img style="[^"]*)"([^>]*) data-figure=""/g, '$1;' + styles.figureImage + '"$2')
     .replace(/<section style="[^"]*" data-table-scroll="">/g, '<section style="' + styles.tableScroll + '">')
     .replace(/(<(?:table|th) style="[^"]*)"([^>]*) data-wide=""/g, (_, open: string, rest: string) =>

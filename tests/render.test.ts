@@ -227,3 +227,19 @@ describe("external links become footnotes", () => {
     expect(renderArticle("没有链接\n\n---")).not.toContain("参考链接");
   });
 });
+
+test("task list items show check glyphs instead of list markers", () => {
+  const html = renderArticle("- [ ] 选题\n- [x] 配图\n- 普通项");
+  const items = html.match(/<li [^>]+>[^<]*/g) ?? [];
+  expect(items).toHaveLength(3);
+  expect(items[0]).toMatch(/list-style-type:none[^>]*>☐ 选题$/);
+  expect(items[1]).toMatch(/list-style-type:none[^>]*>☑ 配图$/);
+  expect(items[2]).not.toContain("list-style-type:none");
+  for (const item of items) expect(item.match(/style=/g)).toHaveLength(1);
+  expect(html).not.toContain("data-task");
+});
+test("brackets that are not task markers stay as written", () => {
+  for (const source of ["- [ ]", "- [y] 备注", "[ ] 不在列表里", "- 价格 [x] 待定"]) {
+    expect(renderArticle(source)).not.toMatch(/[☐☑]/);
+  }
+});
