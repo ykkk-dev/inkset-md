@@ -1,9 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { debounce } from "../lib/debounce";
 import { decodeDraft, encodeDraft, initialDraft, storageKey, type Draft } from "../lib/draft";
+
+/** 输入停顿多久后写入 localStorage；离开页面时会立即补写。 */
+const saveDelay = 400;
 
 export function useDraft() {
   const [draft, setDraft] = useState(initialDraft);
   const [status, setStatus] = useState("本地草稿");
+  const save = useRef(debounce((next: Draft) => {
+    try {
+      localStorage.setItem(storageKey, encodeDraft(next));
+      setStatus("草稿已保存");
+    } catch {
+      setStatus("草稿未保存");
+    }
+  }, saveDelay)).current;
 
   useEffect(() => {
     try {
@@ -17,23 +29,34 @@ export function useDraft() {
     }
     function sync(event: StorageEvent) {
       if (event.key !== storageKey && event.key !== null) return;
+      save.cancel();
       const saved = decodeDraft(event.newValue);
       setDraft(saved ?? initialDraft);
       setStatus(saved ? "草稿已保存" : "本地草稿");
     }
+    function flush() {
+      save.flush();
+    }
+    function hidden() {
+      if (document.visibilityState === "hidden") save.flush();
+    }
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      save.flush();
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [save]);
 
   function update(patch: Partial<Draft>) {
     const next = { ...draft, ...patch };
     setDraft(next);
-    try {
-      localStorage.setItem(storageKey, encodeDraft(next));
-      setStatus("草稿已保存");
-    } catch {
-      setStatus("草稿未保存");
-    }
+    setStatus("保存中…");
+    save(next);
+    if (!("source" in patch)) save.flush();
   }
   return { draft, update, status };
 }

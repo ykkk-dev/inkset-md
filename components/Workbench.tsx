@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Editor } from "./Editor";
 import { articleText } from "../lib/plain-text";
 import { copyArticle } from "../lib/clipboard";
@@ -17,7 +17,9 @@ export function Workbench() {
   const [copying, setCopying] = useState(false);
   const [notice, setNotice] = useState("");
   const previewScroll = useRef<HTMLDivElement>(null);
-  const html = useMemo(() => renderArticle(source, accent), [source, accent]);
+  // 长文输入时让预览渲染让位于打字，编辑器保持跟手，预览稍后跟上
+  const deferredSource = useDeferredValue(source);
+  const html = useMemo(() => renderArticle(deferredSource, accent), [deferredSource, accent]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 3600);
