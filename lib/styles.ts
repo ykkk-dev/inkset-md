@@ -36,6 +36,8 @@ export function articleStyles(accent: string = presets[0].accent): Record<string
     thWide: "white-space:nowrap",
     td: "border:1px solid #d5ddd5;padding:.5em .65em;vertical-align:top;overflow-wrap:anywhere",
     sup: "font-size:.72em;line-height:0;color:" + accent,
+    scriptSup: "font-size:.75em;line-height:0;vertical-align:super",
+    sub: "font-size:.75em;line-height:0;vertical-align:sub",
     p: "margin:0 0 1em",
   };
 }

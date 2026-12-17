@@ -11,6 +11,26 @@ markdown.renderer.rules.fence = (tokens, index) => {
   return "<pre><samp>" + content + "</samp></pre>\n";
 };
 
+// 上标 ^x^ 与下标 ~x~（如 x^2^、H~2~O）：标记内不能有空白，~~ 仍是删除线。自写规则，不加依赖。
+const unescapeMarks = (text: string) => text.replace(/\\([!-/:-@[-`{-~])/g, "$1");
+const scripts = [["superscript", "^", /^\^((?:\\.|[^\s\\^])+)\^/, "sup"], ["subscript", "~", /^~((?:\\.|[^\s\\~])+)~(?!~)/, "sub"]] as const;
+for (const [name, marker, pattern, tag] of scripts) {
+  markdown.inline.ruler.after("emphasis", name, (state, silent) => {
+    if (state.src[state.pos] !== marker || state.src[state.pos + 1] === marker) return false;
+    const match = pattern.exec(state.src.slice(state.pos, state.posMax));
+    if (!match) return false;
+    if (!silent) {
+      const open = state.push(tag + "_open", tag, 1);
+      open.markup = marker;
+      if (tag === "sup") open.attrSet("data-script", "");
+      state.push("text", "", 0).content = unescapeMarks(match[1]);
+      state.push(tag + "_close", tag, -1).markup = marker;
+    }
+    state.pos += match[0].length;
+    return true;
+  });
+}
+
 // 公众号正文不保留外部链接：外链改为「文字 + 上标序号」，并在文末列出参考链接。
 const isExternal = (href: string) => /^(?:https?:)?\/\//i.test(href);
 let footnotes: string[] = [];
@@ -152,6 +172,7 @@ export function renderArticle(source: string, accent?: string): string {
     .replace(/<section style="[^"]*" data-table-scroll="">/g, '<section style="' + styles.tableScroll + '">')
     .replace(/(<(?:table|th) style="[^"]*)"([^>]*) data-wide=""/g, (_, open: string, rest: string) =>
       open + ";" + (open.startsWith("<table") ? styles.tableWide : styles.thWide) + '"' + rest)
+    .replace(/<sup style="[^"]*" data-script="">/g, '<sup style="' + styles.scriptSup + '">')
     .replace(/<tr data-stripe="">/g, '<tr style="' + styles.trStripe + '">');
   return '<section style="' + styles.section + '">' + body + '</section>';
 }

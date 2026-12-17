@@ -243,3 +243,24 @@ test("brackets that are not task markers stay as written", () => {
     expect(renderArticle(source)).not.toMatch(/[☐☑]/);
   }
 });
+
+test("caret and single tilde render superscript and subscript", () => {
+  const html = renderArticle("x^2^ 与 H~2~O，第 1^st^ 名");
+  expect(html).toMatch(/x<sup style="[^"]*vertical-align:super[^"]*">2<\/sup>/);
+  expect(html).toMatch(/H<sub style="[^"]*vertical-align:sub[^"]*">2<\/sub>O/);
+  expect(html).toMatch(/1<sup [^>]+>st<\/sup>/);
+  expect(html).not.toContain("data-script");
+  for (const tag of html.match(/<su[bp] [^>]*>/g) ?? []) expect(tag.match(/style=/g)).toHaveLength(1);
+});
+test("script marks keep strikethrough, spaces, escapes and code intact", () => {
+  expect(renderArticle("~~删除~~")).toContain(">删除</s>");
+  expect(renderArticle("a~b c~ 与 价格 ^ 上涨")).not.toMatch(/<su[bp]/);
+  expect(renderArticle("\\^原样^")).not.toContain("<sup");
+  expect(renderArticle("a^b\\^c^")).toMatch(/>b\^c<\/sup>/);
+  expect(renderArticle("`x^2^`")).not.toContain("<sup");
+});
+test("footnote numbers keep the accent colour while user superscript does not", () => {
+  const html = renderArticle("[链](https://a.example) 与 2^10^", "#336699");
+  expect(html).toMatch(/<sup style="[^"]*color:#336699[^"]*">\[1\]<\/sup>/);
+  expect(html).toMatch(/<sup style="(?![^"]*color)[^"]*">10<\/sup>/);
+});
