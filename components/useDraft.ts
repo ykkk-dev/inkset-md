@@ -8,6 +8,8 @@ const saveDelay = 400;
 export function useDraft() {
   const [draft, setDraft] = useState(initialDraft);
   const [status, setStatus] = useState("本地草稿");
+  const latest = useRef(draft);
+  latest.current = draft;
   const save = useRef(debounce((next: Draft) => {
     try {
       localStorage.setItem(storageKey, encodeDraft(next));
@@ -21,6 +23,7 @@ export function useDraft() {
     try {
       const saved = decodeDraft(localStorage.getItem(storageKey));
       if (saved) {
+        latest.current = saved;
         setDraft(saved);
         setStatus("草稿已保存");
       }
@@ -31,7 +34,9 @@ export function useDraft() {
       if (event.key !== storageKey && event.key !== null) return;
       save.cancel();
       const saved = decodeDraft(event.newValue);
-      setDraft(saved ?? initialDraft);
+      const next = saved ?? initialDraft;
+      latest.current = next;
+      setDraft(next);
       setStatus(saved ? "草稿已保存" : "本地草稿");
     }
     function flush() {
@@ -52,11 +57,25 @@ export function useDraft() {
   }, [save]);
 
   function update(patch: Partial<Draft>) {
-    const next = { ...draft, ...patch };
+    const next = { ...latest.current, ...patch };
+    latest.current = next;
     setDraft(next);
     setStatus("保存中…");
     save(next);
     if (!("source" in patch)) save.flush();
   }
-  return { draft, update, status };
+
+  function saveNow() {
+    save.cancel();
+    try {
+      localStorage.setItem(storageKey, encodeDraft(latest.current));
+      setStatus("草稿已保存");
+      return true;
+    } catch {
+      setStatus("草稿未保存");
+      return false;
+    }
+  }
+
+  return { draft, update, saveNow, status };
 }
