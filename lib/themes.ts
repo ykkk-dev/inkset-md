@@ -2,6 +2,7 @@ export const presets = [
   { name: "松石", accent: "#205c39" },
   { name: "朱砂", accent: "#a34f42" },
   { name: "靛青", accent: "#305782" },
+  { name: "黛蓝", accent: "#2f3a63" },
 ] as const;
 
 export function themeTint(accent: string): string {
