@@ -1,21 +1,99 @@
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import { articleStats } from "../lib/stats";
 import { gutterWidth, lineAtOffset } from "../lib/gutter";
+import { ACCEPT_EXTENSIONS, downloadMarkdown, readMarkdownFile } from "../lib/markdown-file";
 import { scrollRatio } from "../lib/scroll";
 
-type Props = { value: string; onChange: (value: string) => void; onScrollRatio?: (ratio: number) => void };
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  onScrollRatio?: (ratio: number) => void;
+  onNotice?: (text: string) => void;
+};
 
-export function Editor({ value, onChange, onScrollRatio }: Props) {
+export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
   const stats = useMemo(() => articleStats(value), [value]);
   const ruler = useRef<HTMLDivElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const dragDepth = useRef(0);
   const [activeLine, setActiveLine] = useState(1);
+  const [dragging, setDragging] = useState(false);
   const rows = useMemo(() => value.split("\n"), [value]);
   const lines = useMemo(() => rows.map((line, i) =>
     <div data-line={i + 1} data-active={i + 1 === activeLine || undefined} key={i}>{line + "\u200b"}</div>
   ), [rows, activeLine]);
   const track = (area: HTMLTextAreaElement) => setActiveLine(lineAtOffset(area.value, area.selectionStart));
-  return <section className="pane editor-pane" aria-label="Markdown 编辑器">
-    <div className="pane-head"><strong><span className="md-mark" aria-hidden="true">M↓</span>Markdown</strong><small title="汉字按字、英文按词统计，不含 Markdown 标记">字数：{stats.words}{stats.minutes ? ` · 约 ${stats.minutes} 分钟读完` : ""}</small></div>
+
+  async function importFile(file: File | undefined) {
+    if (!file) return;
+    const result = await readMarkdownFile(file);
+    if (!result.ok) {
+      onNotice?.(result.error);
+      return;
+    }
+    onChange(result.content);
+    setActiveLine(1);
+    onNotice?.(`已导入「${result.name}」`);
+  }
+
+  function handleExport() {
+    if (!value.trim()) {
+      onNotice?.("内容为空，无法导出");
+      return;
+    }
+    const name = downloadMarkdown(value);
+    onNotice?.(`已导出「${name}」`);
+  }
+
+  function hasFiles(event: DragEvent) {
+    return Array.from(event.dataTransfer.types).includes("Files");
+  }
+
+  function onDragEnter(event: DragEvent) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth.current += 1;
+    setDragging(true);
+  }
+
+  function onDragOver(event: DragEvent) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+  }
+
+  function onDragLeave(event: DragEvent) {
+    if (!hasFiles(event)) return;
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (dragDepth.current === 0) setDragging(false);
+  }
+
+  function onDrop(event: DragEvent) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth.current = 0;
+    setDragging(false);
+    void importFile(event.dataTransfer.files[0]);
+  }
+
+  return <section className="pane editor-pane" aria-label="Markdown 编辑器" data-dragging={dragging || undefined}
+    onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+    <div className="pane-head">
+      <strong><span className="md-mark" aria-hidden="true">M↓</span>Markdown</strong>
+      <div className="pane-tools">
+        <small className="editor-stats" title="汉字按字、英文按词统计，不含 Markdown 标记">字数：{stats.words}{stats.minutes ? ` · 约 ${stats.minutes} 分钟读完` : ""}</small>
+        <div className="file-actions" role="group" aria-label="Markdown 文件导入与导出">
+          <button type="button" title="导入本地 .md 或 .txt 文件（也支持直接拖入编辑区）" aria-label="导入 Markdown 文件" onClick={() => fileInput.current?.click()}>导入</button>
+          <button type="button" title="导出为 .md 文件" aria-label="导出为 Markdown 文件" disabled={!value.trim()} onClick={handleExport}>导出</button>
+        </div>
+        <input ref={fileInput} type="file" accept={ACCEPT_EXTENSIONS} hidden aria-hidden="true" tabIndex={-1}
+          onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            void importFile(file);
+          }} />
+      </div>
+    </div>
     <div className="writing-area" style={{ "--gutter": `${gutterWidth(rows.length)}px` } as CSSProperties}>
       <div ref={ruler} className="line-ruler" aria-hidden="true">
         {lines}

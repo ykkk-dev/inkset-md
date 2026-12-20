@@ -92,7 +92,7 @@ export function Workbench() {
       <button aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>预览</button>
     </div>
     <div className="panes" data-pane={pane}>
-      <Editor value={source} onChange={source => update({ source })} onScrollRatio={syncPreview} />
+      <Editor value={source} onChange={source => update({ source })} onScrollRatio={syncPreview} onNotice={showNotice} />
       <Preview html={html} scrollRef={previewScroll} />
     </div>
     <div className="notice" role="status">{notice}</div>
