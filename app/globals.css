@@ -9,11 +9,12 @@
   --green: #205c39;
   --soft: #eaf2eb;
   --panel-bar: #fafbf9;
+  --focus: #2e7d53;
 }
 body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--canvas); }
 button, textarea, input, select { font: inherit; }
 button { cursor: pointer; color: inherit; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #5a9775; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 button:disabled { cursor: default; opacity: .55; }
 
 .workspace { min-height: 100svh; }
@@ -39,7 +40,7 @@ button:disabled { cursor: default; opacity: .55; }
 
 .pane-head small { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-.empty { color: #737a73; text-align: center; margin: 64px 0; }
+.empty { color: #636b64; text-align: center; margin: 64px 0; }
 
 .mobile-switch { display: none; }
 @media (max-width: 740px) {
@@ -91,7 +92,7 @@ button:disabled { cursor: default; opacity: .55; }
 
 .custom-color { display: inline-flex; align-items: center; gap: 7px; position: relative; border-left: 1px solid var(--line); padding: 4px 6px 4px 16px; margin-left: 5px; font-size: 14px; cursor: pointer; }
 .custom-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.custom-color:focus-within { outline: 2px solid #5a9775; outline-offset: 2px; }
+.custom-color:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .save-status { font-size: 13px; color: var(--muted); }
 .save-status span { color: var(--green); font-weight: 700; }
@@ -111,9 +112,10 @@ button:disabled { cursor: default; opacity: .55; }
 .mode { background: transparent; border: 0; border-left: 1px solid var(--line); padding: 0 4px 0 16px; font-size: 25px; line-height: 1; }
 .workspace[data-dark="true"] {
   color-scheme: dark; --ink: #e0e9e1; --muted: #b1bdb2; --line: #39453c; --surface: #202922;
-  --canvas: #18201a; --panel-bar: #263029; --soft: #34483a; --green: #356f4d;
+  --canvas: #18201a; --panel-bar: #263029; --soft: #34483a; --green: #356f4d; --focus: #7ec49b;
   background: var(--canvas); color: var(--ink);
 }
+.workspace[data-dark="true"] .save-status span { color: #7ec49b; }
 .paper { color-scheme: light; }
 
 .writing-area { --gutter: 36px; position: relative; flex: 1; min-height: 0; background: var(--surface); }

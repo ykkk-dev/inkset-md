@@ -77,24 +77,28 @@ export function Workbench() {
   }, []);
 
   return <main className="workspace" data-dark={dark}>
-    <Header><small className="save-status" role="status" title="草稿自动保存到本地，也可按 Ctrl/Cmd+S 立即保存">
+    <Header><small className="save-status" role="status" aria-live="polite" title="草稿自动保存到本地，也可按 Ctrl/Cmd+S 立即保存">
       <span aria-hidden="true">{status === "草稿已保存" ? "✓" : "·"} </span>{status}
     </small>
-    <button className="mode" aria-label={dark ? "切换至浅色模式" : "切换至暗色模式"}
+    <button type="button" className="mode" aria-pressed={dark}
+      aria-label={dark ? "切换至浅色模式" : "切换至暗色模式"}
+      title={dark ? "切换至浅色模式" : "切换至暗色模式"}
       onClick={() => update({ dark: !dark })}>{dark ? "☀" : "☾"}</button>
-    <button className="copy" disabled={!html || copying}
+    <button type="button" className="copy" disabled={!html || copying}
+      aria-busy={copying || undefined}
+      aria-label={copying ? "正在复制到公众号" : "复制到公众号"}
       title="复制到公众号（Ctrl/Cmd+Shift+C）"
       aria-keyshortcuts="Control+Shift+C Meta+Shift+C"
       onClick={copy}><span className="copy-icon" aria-hidden="true" />复制到公众号</button></Header>
     <div className="controls"><h1>文稿编辑器</h1><ThemeBar accent={accent} onAccent={accent => update({ accent })} /></div>
-    <div className="mobile-switch" aria-label="工作区视图">
-      <button aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>编辑</button>
-      <button aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>预览</button>
+    <div className="mobile-switch" role="group" aria-label="工作区视图">
+      <button type="button" aria-label="切换到编辑视图" aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>编辑</button>
+      <button type="button" aria-label="切换到预览视图" aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>预览</button>
     </div>
     <div className="panes" data-pane={pane}>
       <Editor value={source} onChange={source => update({ source })} onScrollRatio={syncPreview} onNotice={showNotice} />
       <Preview html={html} scrollRef={previewScroll} />
     </div>
-    <div className="notice" role="status">{notice}</div>
+    <div className="notice" role="status" aria-live="polite" aria-atomic="true">{notice}</div>
   </main>;
 }

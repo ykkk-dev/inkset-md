@@ -27,7 +27,7 @@ export function articleStyles(accent: string = presets[0].accent): Record<string
     img: "display:block;max-width:100%;height:auto;margin:1em auto",
     figure: "margin:1em 0 1.2em;text-align:center",
     figureImage: "margin:0 auto .5em",
-    figcaption: "font-size:.82em;line-height:1.6;color:#7b867f;letter-spacing:.02em;text-align:center",
+    figcaption: "font-size:.82em;line-height:1.6;color:#616c65;letter-spacing:.02em;text-align:center",
     tableScroll: "margin:1.2em 0;overflow-x:auto;-webkit-overflow-scrolling:touch",
     table: "border-collapse:collapse;width:100%;table-layout:fixed;margin:0;font-size:.92em",
     tableWide: "table-layout:auto;width:auto;min-width:100%",
