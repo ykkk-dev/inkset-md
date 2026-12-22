@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import { articleStats } from "../lib/stats";
 import { gutterWidth, lineAtOffset } from "../lib/gutter";
 import { ACCEPT_EXTENSIONS, downloadMarkdown, readMarkdownFile } from "../lib/markdown-file";
 import { scrollRatio } from "../lib/scroll";
+import { insertSnippet, type Snippet } from "../lib/snippets";
+import { InsertMenu } from "./InsertMenu";
 
 type Props = {
   value: string;
@@ -15,6 +17,8 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
   const stats = useMemo(() => articleStats(value), [value]);
   const ruler = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const pendingSelection = useRef<{ start: number; end: number } | null>(null);
   const dragDepth = useRef(0);
   const [activeLine, setActiveLine] = useState(1);
   const [dragging, setDragging] = useState(false);
@@ -22,6 +26,37 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
   const lines = useMemo(() => rows.map((line, i) =>
     <div data-line={i + 1} data-active={i + 1 === activeLine || undefined} key={i}>{line + "\u200b"}</div>
   ), [rows, activeLine]);
+  useLayoutEffect(() => {
+    const pending = pendingSelection.current;
+    const area = textarea.current;
+    if (!pending || !area) return;
+    pendingSelection.current = null;
+    area.focus();
+    area.setSelectionRange(pending.start, pending.end);
+    track(area);
+  }, [value]);
+
+  // 失焦后浏览器仍保留 textarea 的选区，据此在光标或选中处插入。
+  function insertBlock(snippet: Snippet) {
+    const area = textarea.current;
+    if (!area) return;
+    const start = area.selectionStart;
+    const end = area.selectionEnd;
+    const result = insertSnippet(value, start, end, snippet);
+    pendingSelection.current = { start: result.selectionStart, end: result.selectionEnd };
+    // 优先用原生插入以保留撤销记录，失败时直接更新状态
+    area.focus();
+    area.setSelectionRange(0, value.length);
+    let inserted = false;
+    try {
+      inserted = document.execCommand("insertText", false, result.text);
+    } catch {
+      inserted = false;
+    }
+    if (!inserted || area.value !== result.text) onChange(result.text);
+    onNotice?.("已插入" + snippet.label);
+  }
+
   const track = (area: HTMLTextAreaElement) => setActiveLine(lineAtOffset(area.value, area.selectionStart));
 
   async function importFile(file: File | undefined) {
@@ -82,6 +117,7 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
       <strong><span className="md-mark" aria-hidden="true">M↓</span>Markdown</strong>
       <div className="pane-tools">
         <small className="editor-stats" title="汉字按字、英文按词统计，不含 Markdown 标记">字数：{stats.words}{stats.minutes ? ` · 约 ${stats.minutes} 分钟读完` : ""}</small>
+        <InsertMenu onInsert={insertBlock} />
         <div className="file-actions" role="group" aria-label="Markdown 文件导入与导出">
           <button type="button" title="导入本地 .md 或 .txt 文件（也支持直接拖入编辑区）" aria-label="导入 Markdown 文件" onClick={() => fileInput.current?.click()}>导入</button>
           <button type="button" title="导出为 .md 文件" aria-label="导出为 Markdown 文件" disabled={!value.trim()} onClick={handleExport}>导出</button>
@@ -98,7 +134,7 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
       <div ref={ruler} className="line-ruler" aria-hidden="true">
         {lines}
       </div>
-      <textarea onScroll={event => {
+      <textarea ref={textarea} onScroll={event => {
         const area = event.currentTarget;
         if (ruler.current) ruler.current.scrollTop = area.scrollTop;
         onScrollRatio?.(scrollRatio(area.scrollTop, area.scrollHeight, area.clientHeight));
