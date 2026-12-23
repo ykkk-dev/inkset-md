@@ -11,9 +11,12 @@ import { Preview } from "./Preview";
 import { useDraft } from "./useDraft";
 import { ThemeBar } from "./ThemeBar";
 import { Header } from "./Header";
+import { TypographySettings } from "./TypographySettings";
+import { useTypography } from "./useTypography";
 
 export function Workbench() {
   const { draft: { source, accent, dark }, update, saveNow, status } = useDraft();
+  const { typography, updateTypography } = useTypography();
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [copying, setCopying] = useState(false);
   const [notice, setNotice] = useState("");
@@ -21,7 +24,7 @@ export function Workbench() {
   const previewScroll = useRef<HTMLDivElement>(null);
   // 长文输入时让预览渲染让位于打字，编辑器保持跟手，预览稍后跟上
   const deferredSource = useDeferredValue(source);
-  const html = useMemo(() => renderArticle(deferredSource, accent), [deferredSource, accent]);
+  const html = useMemo(() => renderArticle(deferredSource, accent, typography), [deferredSource, accent, typography]);
 
   function showNotice(text: string) {
     window.clearTimeout(noticeTimer.current);
@@ -38,7 +41,7 @@ export function Workbench() {
 
   async function copy() {
     if (copying) return;
-    const latestHtml = deferredSource === source ? html : renderArticle(source, accent);
+    const latestHtml = deferredSource === source ? html : renderArticle(source, accent, typography);
     if (!latestHtml) {
       showNotice("内容为空，无法复制");
       return;
@@ -90,7 +93,8 @@ export function Workbench() {
       title="复制到公众号（Ctrl/Cmd+Shift+C）"
       aria-keyshortcuts="Control+Shift+C Meta+Shift+C"
       onClick={copy}><span className="copy-icon" aria-hidden="true" />复制到公众号</button></Header>
-    <div className="controls"><h1>文稿编辑器</h1><ThemeBar accent={accent} onAccent={accent => update({ accent })} /></div>
+    <div className="controls"><h1>文稿编辑器</h1><div className="controls-tools"><ThemeBar accent={accent} onAccent={accent => update({ accent })} />
+      <TypographySettings value={typography} onChange={updateTypography} /></div></div>
     <div className="mobile-switch" role="group" aria-label="工作区视图">
       <button type="button" aria-label="切换到编辑视图" aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>编辑</button>
       <button type="button" aria-label="切换到预览视图" aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>预览</button>

@@ -162,3 +162,21 @@ button:disabled { cursor: default; opacity: .55; }
 .insert-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 6px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font-size: 14px; text-align: left; }
 .insert-item small { color: var(--muted); font-size: 12px; }
 .insert-item:hover, .insert-item:focus-visible { background: var(--soft); outline-offset: -2px; }
+
+.controls-tools { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.typography-settings { position: relative; flex: 0 0 auto; border-left: 1px solid var(--line); padding-left: 12px; }
+.typography-trigger { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted); font-size: 14px; }
+.typography-trigger:hover, .typography-trigger[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+.typography-trigger[data-changed] { color: var(--green); border-color: var(--green); }
+.workspace[data-dark="true"] .typography-trigger[data-changed] { color: #7ec49b; border-color: #7ec49b; }
+.typography-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 6; width: 250px; max-width: calc(100vw - 32px); padding: 12px; display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); box-shadow: 0 6px 20px #15271a1f; }
+.typography-group { display: grid; gap: 5px; }
+.typography-label { color: var(--muted); font-size: 13px; }
+.typography-options { display: flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.typography-options button { flex: 1; padding: 3px 6px; border: 0; background: var(--surface); color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.typography-options button + button { border-left: 1px solid var(--line); }
+.typography-options button:hover { background: var(--soft); }
+.typography-options button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.typography-reset { justify-self: end; padding: 2px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 13px; }
+.typography-reset:hover:not(:disabled) { background: var(--soft); color: var(--ink); }
+@media (max-width: 415px) { .controls-tools { flex-wrap: wrap; } }

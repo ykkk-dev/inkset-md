@@ -84,7 +84,7 @@ test("UI palette colors in globals.css meet WCAG AA contrast in light and dark m
 });
 
 test("every button in components explicitly sets type=button and aria-label", () => {
-  for (const name of ["Editor.tsx", "Preview.tsx", "ThemeBar.tsx", "Workbench.tsx"]) {
+  for (const name of ["Editor.tsx", "Preview.tsx", "ThemeBar.tsx", "TypographySettings.tsx", "Workbench.tsx"]) {
     const src = readFileSync(join(root, "components", name), "utf8");
     const buttons = src.match(/<button\b[^>]*>/g) ?? [];
     expect(buttons.length).toBeGreaterThan(0);

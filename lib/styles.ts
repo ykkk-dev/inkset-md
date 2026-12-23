@@ -1,9 +1,11 @@
 import { presets, themeTint, validAccent } from "./themes";
+import { defaultTypography, normalizeTypography, type Typography } from "./typography";
 
-export function articleStyles(accent: string = presets[0].accent): Record<string, string> {
+export function articleStyles(accent: string = presets[0].accent, typography: Typography = defaultTypography): Record<string, string> {
   if (!validAccent(accent)) accent = presets[0].accent;
+  const { fontSize, lineHeight } = normalizeTypography(typography);
   return {
-    section: "color:#29312c;font-family:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;font-size:17px;line-height:1.78;letter-spacing:.035em;overflow-wrap:anywhere",
+    section: "color:#29312c;font-family:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;font-size:" + fontSize + "px;line-height:" + lineHeight + ";letter-spacing:.035em;overflow-wrap:anywhere",
     h1: "font-size:2.15em;line-height:1.35;color:#19251e;margin:0 0 .62em;padding:0 0 .42em;border-bottom:2px solid " + accent,
     h2: "font-size:1.45em;line-height:1.5;color:" + accent + ";margin:1.3em 0 .65em;padding:0 0 .16em;border-bottom:1px solid " + accent,
     h3: "font-size:1.18em;line-height:1.5;margin:1.1em 0 .5em;color:" + accent,
@@ -39,5 +41,6 @@ export function articleStyles(accent: string = presets[0].accent): Record<string
     scriptSup: "font-size:.75em;line-height:0;vertical-align:super",
     sub: "font-size:.75em;line-height:0;vertical-align:sub",
     p: "margin:0 0 1em",
+    paragraphIndent: "text-indent:2em",
   };
 }

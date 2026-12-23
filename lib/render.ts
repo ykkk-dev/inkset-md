@@ -1,6 +1,7 @@
 import MarkdownIt from "markdown-it";
 import { highlightCode } from "./highlight";
 import { articleStyles } from "./styles";
+import { defaultTypography, type Typography } from "./typography";
 
 const markdown = new MarkdownIt({ html: false, breaks: true });
 
@@ -149,13 +150,37 @@ markdown.renderer.rules.table_open = (tokens, index, options, _env, self) =>
 markdown.renderer.rules.table_close = (tokens, index, options, _env, self) =>
   self.renderToken(tokens, index, options) + "</section>\n";
 
+// 首行缩进只作用于正文段落：引用、列表内的段落，以及单独成段的图片（含带链接的图片）不缩进。
+let indentParagraphs = false;
+markdown.core.ruler.push("paragraph_indent", (state) => {
+  if (!indentParagraphs) return;
+  const tokens = state.tokens;
+  let quote = 0, list = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.type === "blockquote_open") quote++;
+    else if (token.type === "blockquote_close") quote--;
+    else if (token.type === "bullet_list_open" || token.type === "ordered_list_open") list++;
+    else if (token.type === "bullet_list_close" || token.type === "ordered_list_close") list--;
+    else if (token.type === "paragraph_open" && token.tag === "p" && !token.hidden && quote === 0 && list === 0) {
+      const children = tokens[i + 1]?.children ?? [];
+      const content = children.filter(child => child.type !== "text" || child.content.trim() !== "");
+      const images = content.filter(child => child.type === "image");
+      const onlyLinks = content.every(child => child.type === "image" || child.type === "link_open" || child.type === "link_close");
+      if (images.length === 1 && onlyLinks) continue;
+      token.attrSet("data-indent", "");
+    }
+  }
+});
+
 markdown.renderer.rules.code_block = (tokens, index) =>
   "<pre><samp>" + markdown.utils.escapeHtml(tokens[index].content) + "</samp></pre>\n";
 
-export function renderArticle(source: string, accent?: string): string {
+export function renderArticle(source: string, accent?: string, typography: Typography = defaultTypography): string {
+  indentParagraphs = typography.indent === true;
   const markup = markdown.render(source);
   if (!markup.trim()) return "";
-  const styles = articleStyles(accent);
+  const styles = articleStyles(accent, typography);
   // Only opening tags produced by markdown-it enter this pass. Raw HTML is escaped.
   // markdown-it emits a style attribute for aligned table cells. Merge it with ours.
   const aligned = markup.replace(/<(td|th) style="text-align:(left|center|right)"/g,
@@ -173,6 +198,7 @@ export function renderArticle(source: string, accent?: string): string {
     .replace(/(<(?:table|th) style="[^"]*)"([^>]*) data-wide=""/g, (_, open: string, rest: string) =>
       open + ";" + (open.startsWith("<table") ? styles.tableWide : styles.thWide) + '"' + rest)
     .replace(/<sup style="[^"]*" data-script="">/g, '<sup style="' + styles.scriptSup + '">')
+    .replace(/(<p style="[^"]*)" data-indent=""/g, '$1;' + styles.paragraphIndent + '"')
     .replace(/<tr data-stripe="">/g, '<tr style="' + styles.trStripe + '">');
   return '<section style="' + styles.section + '">' + body + '</section>';
 }
