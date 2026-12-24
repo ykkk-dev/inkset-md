@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import { articleStats } from "../lib/stats";
-import { gutterWidth, lineAtOffset } from "../lib/gutter";
+import { cursorState, type CursorState } from "../lib/cursor";
+import { gutterWidth } from "../lib/gutter";
 import { ACCEPT_EXTENSIONS, downloadMarkdown, readMarkdownFile } from "../lib/markdown-file";
 import { scrollRatio } from "../lib/scroll";
 import { insertSnippet, type Snippet } from "../lib/snippets";
@@ -13,6 +14,8 @@ type Props = {
   onNotice?: (text: string) => void;
 };
 
+const INITIAL_CURSOR: CursorState = { line: 1, column: 1, selectedWords: 0, selectedChars: 0 };
+
 export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
   const stats = useMemo(() => articleStats(value), [value]);
   const ruler = useRef<HTMLDivElement>(null);
@@ -20,9 +23,10 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
   const textarea = useRef<HTMLTextAreaElement>(null);
   const pendingSelection = useRef<{ start: number; end: number } | null>(null);
   const dragDepth = useRef(0);
-  const [activeLine, setActiveLine] = useState(1);
+  const [cursor, setCursor] = useState<CursorState>(INITIAL_CURSOR);
   const [dragging, setDragging] = useState(false);
   const rows = useMemo(() => value.split("\n"), [value]);
+  const activeLine = Math.min(cursor.line, rows.length);
   const lines = useMemo(() => rows.map((line, i) =>
     <div data-line={i + 1} data-active={i + 1 === activeLine || undefined} key={i}>{line + "\u200b"}</div>
   ), [rows, activeLine]);
@@ -57,7 +61,8 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
     onNotice?.("已插入" + snippet.label);
   }
 
-  const track = (area: HTMLTextAreaElement) => setActiveLine(lineAtOffset(area.value, area.selectionStart));
+  const track = (area: HTMLTextAreaElement) =>
+    setCursor(cursorState(area.value, area.selectionStart, area.selectionEnd, area.selectionDirection));
 
   async function importFile(file: File | undefined) {
     if (!file) return;
@@ -67,7 +72,7 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
       return;
     }
     onChange(result.content);
-    setActiveLine(1);
+    setCursor(INITIAL_CURSOR);
     onNotice?.(`已导入「${result.name}」`);
   }
 
@@ -111,6 +116,10 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
     void importFile(event.dataTransfer.files[0]);
   }
 
+  const selectionText = cursor.selectedChars > 0
+    ? (cursor.selectedWords > 0 ? `已选 ${cursor.selectedWords} 字` : `已选 ${cursor.selectedChars} 字符`)
+    : `共 ${rows.length} 行`;
+
   return <section className="pane editor-pane" aria-label="Markdown 编辑器" data-dragging={dragging || undefined}
     onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
     <div className="pane-head">
@@ -140,7 +149,13 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
         onScrollRatio?.(scrollRatio(area.scrollTop, area.scrollHeight, area.clientHeight));
       }} aria-label="Markdown 原文" spellCheck={false} value={value}
       onSelect={event => track(event.currentTarget)}
+      onKeyUp={event => track(event.currentTarget)}
+      onClick={event => track(event.currentTarget)}
       onChange={event => { onChange(event.target.value); track(event.target); }} placeholder="从一个标题开始……" />
+    </div>
+    <div className="editor-status" aria-label="光标与选区状态">
+      <span>第 {activeLine} 行，第 {cursor.column} 列</span>
+      <span title={cursor.selectedChars > 0 ? "汉字按字、英文按词统计，不含 Markdown 标记" : undefined}>{selectionText}</span>
     </div>
   </section>;
 }

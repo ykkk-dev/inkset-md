@@ -180,3 +180,5 @@ button:disabled { cursor: default; opacity: .55; }
 .typography-reset { justify-self: end; padding: 2px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 13px; }
 .typography-reset:hover:not(:disabled) { background: var(--soft); color: var(--ink); }
 @media (max-width: 415px) { .controls-tools { flex-wrap: wrap; } }
+
+.editor-status { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 18px; background: var(--panel-bar); border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
