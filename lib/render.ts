@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 import { highlightCode } from "./highlight";
+import { isLineNumberFlag, withLineNumbers } from "./line-numbers";
 import { articleStyles } from "./styles";
 import { defaultTypography, type Typography } from "./typography";
 
@@ -7,8 +8,12 @@ const markdown = new MarkdownIt({ html: false, breaks: true });
 
 markdown.renderer.rules.fence = (tokens, index) => {
   const token = tokens[index];
-  const language = token.info.trim().split(/\s+/, 1)[0];
-  const content = highlightCode(token.content, language) ?? markdown.utils.escapeHtml(token.content);
+  // 信息串按空白拆分：line-numbers 等标记开启该代码块的行号，其余第一个词是语言。
+  const info = token.info.trim().split(/\s+/).filter(Boolean);
+  const numbered = info.some(isLineNumberFlag);
+  const language = info.find(part => !isLineNumberFlag(part)) ?? "";
+  let content = highlightCode(token.content, language) ?? markdown.utils.escapeHtml(token.content);
+  if (numbered) content = withLineNumbers(content, token.content);
   return "<pre><samp>" + content + "</samp></pre>\n";
 };
 

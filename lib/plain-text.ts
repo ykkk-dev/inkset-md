@@ -1,5 +1,7 @@
 export function articleText(html: string): string {
   const root = new DOMParser().parseFromString(html, "text/html").body;
+  // 代码块行号只用于显示，纯文本里去掉，免得和代码混在一起。
+  for (const number of root.querySelectorAll("[data-line-number]")) number.remove();
   for (const image of root.querySelectorAll("img")) {
     image.replaceWith(image.closest("figure")?.querySelector("figcaption") ? "" : image.alt);
   }
