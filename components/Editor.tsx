@@ -5,18 +5,28 @@ import { gutterWidth } from "../lib/gutter";
 import { ACCEPT_EXTENSIONS, downloadMarkdown, readMarkdownFile } from "../lib/markdown-file";
 import { scrollRatio } from "../lib/scroll";
 import { insertSnippet, type Snippet } from "../lib/snippets";
+import { HistoryMenu } from "./HistoryMenu";
 import { InsertMenu } from "./InsertMenu";
+import type { Snapshot } from "../lib/history";
 
 type Props = {
   value: string;
   onChange: (value: string) => void;
   onScrollRatio?: (ratio: number) => void;
   onNotice?: (text: string) => void;
+  history: Snapshot[];
+  onHistoryOpen: () => void;
+  onSaveVersion: () => void;
+  onRestoreVersion: (snapshot: Snapshot) => void;
+  onDeleteVersion: (id: string) => void;
+  onClearHistory: () => void;
+  /** 导入文件覆盖当前内容之前调用，便于先记下当前内容。 */
+  onBeforeImport?: (incoming: string) => void;
 };
 
 const INITIAL_CURSOR: CursorState = { line: 1, column: 1, selectedWords: 0, selectedChars: 0 };
 
-export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
+export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHistoryOpen, onSaveVersion, onRestoreVersion, onDeleteVersion, onClearHistory, onBeforeImport }: Props) {
   const stats = useMemo(() => articleStats(value), [value]);
   const ruler = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -71,6 +81,7 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
       onNotice?.(result.error);
       return;
     }
+    onBeforeImport?.(result.content);
     onChange(result.content);
     setCursor(INITIAL_CURSOR);
     onNotice?.(`已导入「${result.name}」`);
@@ -127,6 +138,8 @@ export function Editor({ value, onChange, onScrollRatio, onNotice }: Props) {
       <div className="pane-tools">
         <small className="editor-stats" title="汉字按字、英文按词统计，不含 Markdown 标记">字数：{stats.words}{stats.minutes ? ` · 约 ${stats.minutes} 分钟读完` : ""}</small>
         <InsertMenu onInsert={insertBlock} />
+        <HistoryMenu snapshots={history} current={value} onOpen={onHistoryOpen} onSave={onSaveVersion}
+          onRestore={onRestoreVersion} onDelete={onDeleteVersion} onClear={onClearHistory} />
         <div className="file-actions" role="group" aria-label="Markdown 文件导入与导出">
           <button type="button" title="导入本地 .md 或 .txt 文件（也支持直接拖入编辑区）" aria-label="导入 Markdown 文件" onClick={() => fileInput.current?.click()}>导入</button>
           <button type="button" title="导出为 .md 文件" aria-label="导出为 Markdown 文件" disabled={!value.trim()} onClick={handleExport}>导出</button>

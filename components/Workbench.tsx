@@ -13,10 +13,13 @@ import { ThemeBar } from "./ThemeBar";
 import { Header } from "./Header";
 import { TypographySettings } from "./TypographySettings";
 import { useTypography } from "./useTypography";
+import { useHistory } from "./useHistory";
+import type { Snapshot } from "../lib/history";
 
 export function Workbench() {
   const { draft: { source, accent, dark }, update, saveNow, status } = useDraft();
   const { typography, updateTypography } = useTypography();
+  const history = useHistory(source);
   const [pane, setPane] = useState<"edit" | "preview">("edit");
   const [copying, setCopying] = useState(false);
   const [notice, setNotice] = useState("");
@@ -33,6 +36,27 @@ export function Workbench() {
   }
 
   useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
+
+  function saveVersion() {
+    showNotice(history.saveVersion().message);
+  }
+
+  function beforeImport(incoming: string) {
+    // 导入会覆盖当前内容，先把当前内容记入历史
+    if (source.trim() && source !== incoming) history.capture(source, "import");
+  }
+
+  function restoreVersion(snapshot: Snapshot) {
+    const outcome = history.prepareRestore(snapshot);
+    if (!outcome.ok) {
+      showNotice(outcome.message);
+      return;
+    }
+    history.markEdited();
+    update({ source: snapshot.source });
+    setPane("edit");
+    showNotice(outcome.message);
+  }
 
   function syncPreview(ratio: number) {
     const box = previewScroll.current;
@@ -60,7 +84,11 @@ export function Workbench() {
   const actions = useRef({ save: () => {}, copy: () => {} });
   actions.current = {
     save() {
-      showNotice(saveNow() ? "已保存到本地草稿" : "保存失败，本地存储不可用");
+      const saved = saveNow();
+      // 快捷键保存时顺带记一份历史版本（空白或与最近一份相同的内容会自动跳过）
+      const version = source.trim() ? history.capture(source, "save") : { added: false, stored: true };
+      if (!saved) showNotice("保存失败，本地存储不可用");
+      else showNotice(version.added && version.stored ? "已保存到本地草稿，并记录历史版本" : "已保存到本地草稿");
     },
     copy() {
       void copy();
@@ -100,7 +128,10 @@ export function Workbench() {
       <button type="button" aria-label="切换到预览视图" aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>预览</button>
     </div>
     <div className="panes" data-pane={pane}>
-      <Editor value={source} onChange={source => update({ source })} onScrollRatio={syncPreview} onNotice={showNotice} />
+      <Editor value={source} onChange={source => { history.markEdited(); update({ source }); }} onScrollRatio={syncPreview} onNotice={showNotice}
+        history={history.snapshots} onHistoryOpen={history.reload} onSaveVersion={saveVersion}
+        onRestoreVersion={restoreVersion} onDeleteVersion={id => showNotice(history.remove(id).message)}
+        onClearHistory={() => showNotice(history.clear().message)} onBeforeImport={beforeImport} />
       <Preview html={html} scrollRef={previewScroll} />
     </div>
     <div className="notice" role="status" aria-live="polite" aria-atomic="true">{notice}</div>
