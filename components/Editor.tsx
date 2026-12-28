@@ -5,6 +5,7 @@ import { gutterWidth } from "../lib/gutter";
 import { ACCEPT_EXTENSIONS, downloadMarkdown, readMarkdownFile } from "../lib/markdown-file";
 import { scrollRatio } from "../lib/scroll";
 import { insertSnippet, type Snippet } from "../lib/snippets";
+import { tidyMarkdown } from "../lib/tidy";
 import { HistoryMenu } from "./HistoryMenu";
 import { InsertMenu } from "./InsertMenu";
 import type { Snapshot } from "../lib/history";
@@ -57,18 +58,39 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
     const start = area.selectionStart;
     const end = area.selectionEnd;
     const result = insertSnippet(value, start, end, snippet);
-    pendingSelection.current = { start: result.selectionStart, end: result.selectionEnd };
-    // 优先用原生插入以保留撤销记录，失败时直接更新状态
+    replaceAll(area, result.text, result.selectionStart, result.selectionEnd);
+    onNotice?.("已插入" + snippet.label);
+  }
+
+  function tidy() {
+    const area = textarea.current;
+    if (!area) return;
+    const result = tidyMarkdown(value);
+    if (result.text === value) {
+      onNotice?.("已经很整齐，无需整理");
+      return;
+    }
+    const caret = Math.min(area.selectionStart, result.text.length);
+    replaceAll(area, result.text, caret, caret);
+    const parts = [
+      result.blankLines ? `删除 ${result.blankLines} 处多余空行` : "",
+      result.spaces ? `补上 ${result.spaces} 处中英文空格` : "",
+    ].filter(Boolean);
+    onNotice?.("已整理" + (parts.length ? "：" + parts.join("，") : "换行与文末空行"));
+  }
+
+  // 用新文本替换整个原文并设置之后的选区；优先用原生插入以保留撤销记录，失败时直接更新状态
+  function replaceAll(area: HTMLTextAreaElement, next: string, start: number, end: number) {
+    pendingSelection.current = { start, end };
     area.focus();
     area.setSelectionRange(0, value.length);
     let inserted = false;
     try {
-      inserted = document.execCommand("insertText", false, result.text);
+      inserted = document.execCommand("insertText", false, next);
     } catch {
       inserted = false;
     }
-    if (!inserted || area.value !== result.text) onChange(result.text);
-    onNotice?.("已插入" + snippet.label);
+    if (!inserted || area.value !== next) onChange(next);
   }
 
   const track = (area: HTMLTextAreaElement) =>
@@ -138,6 +160,8 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
       <div className="pane-tools">
         <small className="editor-stats" title="汉字按字、英文按词统计，不含 Markdown 标记">字数：{stats.words}{stats.minutes ? ` · 约 ${stats.minutes} 分钟读完` : ""}</small>
         <InsertMenu onInsert={insertBlock} />
+        <button type="button" className="tidy-button" aria-label="一键整理 Markdown 原文" disabled={!value.trim()} onClick={tidy}
+          title="合并多余空行，在中文与英文、数字之间补空格；代码块、行内代码与链接地址不变，可撤销">整理</button>
         <HistoryMenu snapshots={history} current={value} onOpen={onHistoryOpen} onSave={onSaveVersion}
           onRestore={onRestoreVersion} onDelete={onDeleteVersion} onClear={onClearHistory} />
         <div className="file-actions" role="group" aria-label="Markdown 文件导入与导出">
