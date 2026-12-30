@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { spaceLine, tidyMarkdown } from "../lib/tidy";
+import { decodeTidyOptions, defaultTidyOptions, encodeTidyOptions, spaceLine, tidyMarkdown } from "../lib/tidy";
 
 describe("spaceLine", () => {
   test("中文与英文、数字之间双向补空格", () => {
@@ -43,5 +43,33 @@ describe("tidyMarkdown", () => {
     const clean = "# 标题\n\n用 React 写了 3 个组件。\n";
     expect(tidyMarkdown(clean)).toEqual({ text: clean, blankLines: 0, spaces: 0 });
     expect(tidyMarkdown("  \n\n").text).toBe("");
+  });
+});
+
+describe("整理细分开关", () => {
+  const messy = "\n\n用React写\n\n\n\n中a\r\n\n";
+
+  test("关闭空行合并时只补空格，空行原样保留（仅统一换行符）", () => {
+    expect(tidyMarkdown(messy, { blankLines: false, spacing: true })).toEqual({
+      text: "\n\n用 React 写\n\n\n\n中 a\n\n", blankLines: 0, spaces: 3,
+    });
+  });
+
+  test("关闭补空格时只合并空行，中英文之间不加空格", () => {
+    expect(tidyMarkdown(messy, { blankLines: true, spacing: false })).toEqual({
+      text: "用React写\n\n中a\n", blankLines: 5, spaces: 0,
+    });
+  });
+
+  test("两项都关闭时只规范换行符", () => {
+    expect(tidyMarkdown(messy, { blankLines: false, spacing: false }).text).toBe(messy.replace(/\r\n/g, "\n"));
+  });
+
+  test("设置读写：缺失、损坏或非法的项回退默认", () => {
+    expect(decodeTidyOptions(null)).toEqual(defaultTidyOptions);
+    expect(decodeTidyOptions("{坏的")).toEqual(defaultTidyOptions);
+    expect(decodeTidyOptions('{"blankLines":false,"spacing":"no"}')).toEqual({ blankLines: false, spacing: true });
+    const options = { blankLines: true, spacing: false };
+    expect(decodeTidyOptions(encodeTidyOptions(options))).toEqual(options);
   });
 });

@@ -5,9 +5,10 @@ import { gutterWidth } from "../lib/gutter";
 import { ACCEPT_EXTENSIONS, downloadMarkdown, readMarkdownFile } from "../lib/markdown-file";
 import { scrollRatio } from "../lib/scroll";
 import { insertSnippet, type Snippet } from "../lib/snippets";
-import { tidyMarkdown } from "../lib/tidy";
+import { tidyMarkdown, type TidyOptions } from "../lib/tidy";
 import { HistoryMenu } from "./HistoryMenu";
 import { InsertMenu } from "./InsertMenu";
+import { TidyMenu } from "./TidyMenu";
 import type { Snapshot } from "../lib/history";
 
 type Props = {
@@ -62,10 +63,10 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
     onNotice?.("已插入" + snippet.label);
   }
 
-  function tidy() {
+  function tidy(options: TidyOptions) {
     const area = textarea.current;
     if (!area) return;
-    const result = tidyMarkdown(value);
+    const result = tidyMarkdown(value, options);
     if (result.text === value) {
       onNotice?.("已经很整齐，无需整理");
       return;
@@ -76,7 +77,7 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
       result.blankLines ? `删除 ${result.blankLines} 处多余空行` : "",
       result.spaces ? `补上 ${result.spaces} 处中英文空格` : "",
     ].filter(Boolean);
-    onNotice?.("已整理" + (parts.length ? "：" + parts.join("，") : "换行与文末空行"));
+    onNotice?.("已整理" + (parts.length ? "：" + parts.join("，") : options.blankLines ? "换行与文末空行" : "换行符"));
   }
 
   // 用新文本替换整个原文并设置之后的选区；优先用原生插入以保留撤销记录，失败时直接更新状态
@@ -160,8 +161,7 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
       <div className="pane-tools">
         <small className="editor-stats" title="汉字按字、英文按词统计，不含 Markdown 标记">字数：{stats.words}{stats.minutes ? ` · 约 ${stats.minutes} 分钟读完` : ""}</small>
         <InsertMenu onInsert={insertBlock} />
-        <button type="button" className="tidy-button" aria-label="一键整理 Markdown 原文" disabled={!value.trim()} onClick={tidy}
-          title="合并多余空行，在中文与英文、数字之间补空格；代码块、行内代码与链接地址不变，可撤销">整理</button>
+        <TidyMenu disabled={!value.trim()} onTidy={tidy} />
         <HistoryMenu snapshots={history} current={value} onOpen={onHistoryOpen} onSave={onSaveVersion}
           onRestore={onRestoreVersion} onDelete={onDeleteVersion} onClear={onClearHistory} />
         <div className="file-actions" role="group" aria-label="Markdown 文件导入与导出">
