@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import {
   HISTORY_LIMIT, formatSnapshotTime, reasonLabels, relativeSnapshotTime, snapshotTitle, snapshotWords, type Snapshot,
 } from "../lib/history";
+import { useDismiss } from "./useDismiss";
 
 type Props = {
   snapshots: Snapshot[];
@@ -29,20 +30,12 @@ export function HistoryMenu({ snapshots, current, onOpen, onSave, onRestore, onD
     if (!open) return;
     panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const tick = window.setInterval(() => setNow(Date.now()), 30 * 1000);
-    function onPointerDown(event: PointerEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onFocusIn(event: FocusEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("focusin", onFocusIn);
     return () => {
       window.clearInterval(tick);
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("focusin", onFocusIn);
     };
   }, [open]);
+
+  useDismiss(open, root, () => close(false));
 
   // 删除某一项后，该项按钮随之消失，把焦点留在面板内
   const refocus = useRef(false);

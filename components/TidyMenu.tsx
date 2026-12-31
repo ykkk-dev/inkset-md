@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useDismiss } from "./useDismiss";
 import { decodeTidyOptions, defaultTidyOptions, encodeTidyOptions, tidyOptionsKey, type TidyOptions } from "../lib/tidy";
 
 type Props = {
@@ -27,14 +28,7 @@ export function TidyMenu({ disabled, onTidy }: Props) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: PointerEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  useDismiss(open, root, () => setOpen(false));
 
   function toggle(key: keyof TidyOptions) {
     const next = { ...options, [key]: !options[key] };
@@ -47,7 +41,6 @@ export function TidyMenu({ disabled, onTidy }: Props) {
     : labels.filter(item => options[item.key]).map(item => item.label).join("、") + "；代码块、行内代码与链接地址不变，可撤销";
 
   return <div ref={root} className="tidy-menu" role="group" aria-label="一键整理"
-    onBlur={event => { if (open && !root.current?.contains(event.relatedTarget as Node)) setOpen(false); }}
     onKeyDown={event => { if (event.key === "Escape" && open) { event.preventDefault(); setOpen(false); trigger.current?.focus(); } }}>
     <button type="button" className="tidy-button" aria-label="一键整理 Markdown 原文" disabled={disabled || nothing}
       onClick={() => onTidy(options)} title={title}>整理</button>

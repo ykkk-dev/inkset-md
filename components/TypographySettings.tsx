@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import {
   defaultTypography, fontSizes, isDefaultTypography, lineHeights, type Typography,
 } from "../lib/typography";
+import { useDismiss } from "./useDismiss";
 
 type Props = {
   value: Typography;
@@ -34,19 +35,9 @@ export function TypographySettings({ value, onChange }: Props) {
   useEffect(() => {
     if (!open) return;
     panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
-    function onPointerDown(event: PointerEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onFocusIn(event: FocusEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("focusin", onFocusIn);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("focusin", onFocusIn);
-    };
   }, [open]);
+
+  useDismiss(open, root, () => setOpen(false));
 
   function close(restoreFocus: boolean) {
     setOpen(false);

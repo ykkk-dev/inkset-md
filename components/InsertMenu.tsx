@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { snippets, type Snippet } from "../lib/snippets";
+import { useDismiss } from "./useDismiss";
 
 type Props = {
   onInsert: (snippet: Snippet) => void;
@@ -18,12 +19,9 @@ export function InsertMenu({ onInsert }: Props) {
   useEffect(() => {
     if (!open) return;
     items()[focusIndex.current]?.focus();
-    function onPointerDown(event: PointerEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
+
+  useDismiss(open, root, () => setOpen(false));
 
   function openAt(index: number) {
     focusIndex.current = index;
