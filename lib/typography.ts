@@ -1,12 +1,17 @@
-// 正文排版设置：字号、行距与段落首行缩进。默认值与原有渲染保持一致。
+import type { HeadingNumbering } from "./heading-numbers";
+
+export type { HeadingNumbering } from "./heading-numbers";
+
+// 正文排版设置：字号、行距、段落首行缩进与标题编号。默认值与原有渲染保持一致。
+export const headingNumberings = ["off", "chinese", "numeric"] as const;
 export const fontSizes = [15, 16, 17, 18] as const;
 export const lineHeights = [1.6, 1.78, 2] as const;
 
 export type FontSize = (typeof fontSizes)[number];
 export type LineHeight = (typeof lineHeights)[number];
-export type Typography = { fontSize: FontSize; lineHeight: LineHeight; indent: boolean };
+export type Typography = { fontSize: FontSize; lineHeight: LineHeight; indent: boolean; headingNumbers?: HeadingNumbering };
 
-export const defaultTypography: Typography = { fontSize: 17, lineHeight: 1.78, indent: false };
+export const defaultTypography: Typography = { fontSize: 17, lineHeight: 1.78, indent: false, headingNumbers: "off" };
 export const typographyKey = "md-wechat:typography:v1";
 
 function pick<T extends number>(options: readonly T[], value: unknown, fallback: T): T {
@@ -20,6 +25,7 @@ export function normalizeTypography(value: unknown): Typography {
     fontSize: pick(fontSizes, data.fontSize, defaultTypography.fontSize),
     lineHeight: pick(lineHeights, data.lineHeight, defaultTypography.lineHeight),
     indent: data.indent === true,
+    headingNumbers: data.headingNumbers === "chinese" || data.headingNumbers === "numeric" ? data.headingNumbers : "off",
   };
 }
 
@@ -41,5 +47,6 @@ export function encodeTypography(typography: Typography): string {
 export function isDefaultTypography(typography: Typography): boolean {
   return typography.fontSize === defaultTypography.fontSize
     && typography.lineHeight === defaultTypography.lineHeight
-    && typography.indent === defaultTypography.indent;
+    && typography.indent === defaultTypography.indent
+    && (typography.headingNumbers ?? "off") === "off";
 }

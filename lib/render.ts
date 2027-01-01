@@ -3,6 +3,7 @@ import { highlightCode } from "./highlight";
 import { isLineNumberFlag, withLineNumbers } from "./line-numbers";
 import { articleStyles } from "./styles";
 import { defaultTypography, type Typography } from "./typography";
+import { numberHeadings } from "./heading-numbers";
 
 const markdown = new MarkdownIt({ html: false, breaks: true });
 
@@ -178,12 +179,14 @@ markdown.core.ruler.push("paragraph_indent", (state) => {
   }
 });
 
+markdown.core.ruler.push("heading_numbers", numberHeadings);
+
 markdown.renderer.rules.code_block = (tokens, index) =>
   "<pre><samp>" + markdown.utils.escapeHtml(tokens[index].content) + "</samp></pre>\n";
 
 export function renderArticle(source: string, accent?: string, typography: Typography = defaultTypography): string {
   indentParagraphs = typography.indent === true;
-  const markup = markdown.render(source);
+  const markup = markdown.render(source, { headingNumbers: typography.headingNumbers ?? "off" });
   if (!markup.trim()) return "";
   const styles = articleStyles(accent, typography);
   // Only opening tags produced by markdown-it enter this pass. Raw HTML is escaped.

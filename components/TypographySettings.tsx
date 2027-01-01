@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import {
-  defaultTypography, fontSizes, isDefaultTypography, lineHeights, type Typography,
+  defaultTypography, fontSizes, headingNumberings, isDefaultTypography, lineHeights, type Typography,
 } from "../lib/typography";
 import { useDismiss } from "./useDismiss";
 
@@ -55,7 +55,7 @@ export function TypographySettings({ value, onChange }: Props) {
   return <div ref={root} className="typography-settings" onKeyDown={onKeyDown}>
     <button ref={trigger} type="button" className="typography-trigger" aria-haspopup="dialog" aria-expanded={open}
       aria-controls={open ? panelId : undefined} aria-label="正文排版设置" data-changed={changed || undefined}
-      title="设置正文字号、行距与段落首行缩进" onClick={() => open ? close(false) : setOpen(true)}>
+      title="设置正文字号、行距、段落首行缩进与标题编号" onClick={() => open ? close(false) : setOpen(true)}>
       排版<span className="insert-caret" aria-hidden="true">▾</span>
     </button>
     {open && <div ref={panel} id={panelId} role="dialog" aria-label="正文排版设置" className="typography-panel">
@@ -65,8 +65,11 @@ export function TypographySettings({ value, onChange }: Props) {
         format={height => String(height)} onPick={lineHeight => onChange({ lineHeight })} />
       <Choice name="indent" label="首行缩进" options={[false, true] as const} current={value.indent}
         format={indent => indent ? "2em" : "关闭"} onPick={indent => onChange({ indent })} />
+      <Choice name="headingNumbers" label="标题编号" options={headingNumberings} current={value.headingNumbers ?? "off"}
+        format={mode => mode === "chinese" ? "一、二、" : mode === "numeric" ? "1 / 1.1" : "关闭"}
+        onPick={headingNumbers => onChange({ headingNumbers })} />
       <button type="button" className="typography-reset" disabled={!changed}
-        aria-label="恢复默认排版" title="恢复默认字号 17px、行距 1.78，并关闭首行缩进"
+        aria-label="恢复默认排版" title="恢复默认字号 17px、行距 1.78，并关闭首行缩进和标题编号"
         onClick={() => onChange({ ...defaultTypography })}>恢复默认</button>
     </div>}
   </div>;

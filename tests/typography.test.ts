@@ -10,7 +10,7 @@ const indented = { ...defaultTypography, indent: true };
 
 describe("typography settings", () => {
   test("defaults match the original 17px / 1.78 rendering without indent", () => {
-    expect(defaultTypography).toEqual({ fontSize: 17, lineHeight: 1.78, indent: false });
+    expect(defaultTypography).toEqual({ fontSize: 17, lineHeight: 1.78, indent: false, headingNumbers: "off" });
     expect(fontSizes).toContain(17);
     expect(lineHeights).toContain(1.78);
     expect(isDefaultTypography(defaultTypography)).toBe(true);
@@ -19,7 +19,7 @@ describe("typography settings", () => {
   });
 
   test("stored settings round-trip", () => {
-    const value = { fontSize: 15, lineHeight: 2, indent: true } as const;
+    const value = { fontSize: 15, lineHeight: 2, indent: true, headingNumbers: "off" } as const;
     expect(decodeTypography(encodeTypography(value))).toEqual(value);
   });
 
@@ -31,9 +31,9 @@ describe("typography settings", () => {
 
   test("invalid fields fall back individually", () => {
     expect(decodeTypography('{"version":1,"fontSize":99,"lineHeight":2,"indent":true}'))
-      .toEqual({ fontSize: 17, lineHeight: 2, indent: true });
+      .toEqual({ fontSize: 17, lineHeight: 2, indent: true, headingNumbers: "off" });
     expect(decodeTypography('{"version":1,"fontSize":16,"lineHeight":"2","indent":"yes"}'))
-      .toEqual({ fontSize: 16, lineHeight: 1.78, indent: false });
+      .toEqual({ fontSize: 16, lineHeight: 1.78, indent: false, headingNumbers: "off" });
     expect(normalizeTypography(undefined)).toEqual(defaultTypography);
     expect(normalizeTypography({ fontSize: "15", indent: 1 })).toEqual(defaultTypography);
   });
