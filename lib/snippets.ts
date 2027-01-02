@@ -3,7 +3,8 @@
 export type SnippetId = "divider" | "quote-card" | "follow-guide";
 
 export interface Snippet {
-  id: SnippetId;
+  /** 内置块用固定 id，自定义片段以 custom: 开头 */
+  id: SnippetId | `custom:${string}`;
   label: string;
   hint: string;
   markdown: string;

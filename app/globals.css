@@ -175,6 +175,14 @@ button:disabled { cursor: default; opacity: .55; }
 .insert-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 6px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font-size: 14px; text-align: left; }
 .insert-item small { color: var(--muted); font-size: 12px; }
 .insert-item:hover, .insert-item:focus-visible { background: var(--soft); outline-offset: -2px; }
+.insert-item small { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insert-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.insert-group-title { padding: 2px 10px; color: var(--muted); font-size: 12px; }
+.insert-custom { display: flex; align-items: stretch; gap: 2px; }
+.insert-custom .insert-item { flex: 1 1 auto; min-width: 0; }
+.insert-remove { flex: 0 0 auto; width: 28px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; }
+.insert-remove:hover { background: var(--soft); color: var(--ink); }
+.insert-save { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; }
 
 .controls-tools { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .typography-settings { position: relative; flex: 0 0 auto; border-left: 1px solid var(--line); padding-left: 12px; }

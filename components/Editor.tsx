@@ -5,9 +5,11 @@ import { gutterWidth } from "../lib/gutter";
 import { ACCEPT_EXTENSIONS, downloadMarkdown, readMarkdownFile } from "../lib/markdown-file";
 import { scrollRatio } from "../lib/scroll";
 import { insertSnippet, type Snippet } from "../lib/snippets";
+import { defaultLabel } from "../lib/custom-snippets";
 import { tidyMarkdown, type TidyOptions } from "../lib/tidy";
 import { HistoryMenu } from "./HistoryMenu";
 import { InsertMenu } from "./InsertMenu";
+import { useCustomSnippets } from "./useCustomSnippets";
 import { TidyMenu } from "./TidyMenu";
 import type { Snapshot } from "../lib/history";
 
@@ -37,6 +39,7 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
   const dragDepth = useRef(0);
   const [cursor, setCursor] = useState<CursorState>(INITIAL_CURSOR);
   const [dragging, setDragging] = useState(false);
+  const { customs, addSnippet, removeSnippet } = useCustomSnippets();
   const rows = useMemo(() => value.split("\n"), [value]);
   const activeLine = Math.min(cursor.line, rows.length);
   const lines = useMemo(() => rows.map((line, i) =>
@@ -61,6 +64,26 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
     const result = insertSnippet(value, start, end, snippet);
     replaceAll(area, result.text, result.selectionStart, result.selectionEnd);
     onNotice?.("已插入" + snippet.label);
+  }
+
+  // 把当前选中的内容存为自定义片段，名称默认取第一行文字。
+  function saveSelection() {
+    const area = textarea.current;
+    if (!area) return;
+    const selected = value.slice(Math.min(area.selectionStart, area.selectionEnd), Math.max(area.selectionStart, area.selectionEnd));
+    if (!selected.trim()) {
+      onNotice?.("请先在编辑器里选中要保存的内容");
+      return;
+    }
+    const label = window.prompt("给片段起个名字（最多 20 字）", defaultLabel(selected));
+    if (label === null) return;
+    const result = addSnippet(label, selected);
+    if (!result.ok) {
+      onNotice?.(result.error);
+      return;
+    }
+    const action = result.replaced ? "已更新片段" : "已保存片段";
+    onNotice?.(`${action}「${result.snippet.label}」` + (result.stored ? "" : "（本地存储不可用，仅本次有效）"));
   }
 
   function tidy(options: TidyOptions) {
@@ -160,7 +183,8 @@ export function Editor({ value, onChange, onScrollRatio, onNotice, history, onHi
       <strong><span className="md-mark" aria-hidden="true">M↓</span>Markdown</strong>
       <div className="pane-tools">
         <small className="editor-stats" title="汉字按字、英文按词统计，不含 Markdown 标记">字数：{stats.words}{stats.minutes ? ` · 约 ${stats.minutes} 分钟读完` : ""}</small>
-        <InsertMenu onInsert={insertBlock} />
+        <InsertMenu onInsert={insertBlock} customs={customs} onSaveSelection={saveSelection}
+          onRemoveCustom={custom => { removeSnippet(custom.id); onNotice?.(`已删除片段「${custom.label}」`); }} />
         <TidyMenu disabled={!value.trim()} onTidy={tidy} />
         <HistoryMenu snapshots={history} current={value} onOpen={onHistoryOpen} onSave={onSaveVersion}
           onRestore={onRestoreVersion} onDelete={onDeleteVersion} onClear={onClearHistory} />
